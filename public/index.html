@@ -14,6 +14,11 @@
   <header>
     <h1 class="logo">Local<span>Lift</span></h1>
     <p>Ready-to-post Instagram captions and WhatsApp messages for your shop, in English and your language.</p>
+    <div class="modes" role="group" aria-label="Choose a tool">
+      <button type="button" class="mode" data-mode="posts" aria-pressed="true">✍️ Posts</button>
+      <button type="button" class="mode" data-mode="order" aria-pressed="false">📲 Order QR</button>
+      <button type="button" class="mode" data-mode="review" aria-pressed="false">⭐ Review reply</button>
+    </div>
     <ol class="steps" aria-label="Progress">
       <li id="s1" class="active">1 · Your offer</li>
       <li id="s2">2 · Create</li>
@@ -112,6 +117,105 @@
       </div>
       <div id="panel" role="tabpanel" aria-labelledby="tab-instagram"></div>
       <p class="ai-note">Written by Gemini AI. Please check prices, dates and spelling before you share.</p>
+    </section>
+
+    <!-- TOOL: WhatsApp order link + QR -->
+    <section id="view-order" class="view" hidden aria-labelledby="order-title">
+      <form id="order-form" class="card" novalidate>
+        <div class="actions-row">
+          <h2 id="order-title" class="flush">WhatsApp order link &amp; QR code</h2>
+          <button type="button" class="btn ghost small" id="order-example">🎂 Try example</button>
+        </div>
+        <p class="hint tool-intro">Customers scan the QR or tap the link, and WhatsApp opens a chat with you with their order message ready. Nothing is sent until they press send.</p>
+        <p id="order-error" class="error" role="alert" hidden></p>
+        <div class="row two">
+          <div class="field">
+            <label for="order-business">Business name <span class="hint">(optional)</span></label>
+            <input type="text" id="order-business" maxlength="80" placeholder="e.g. Sweet Crumbs by Priya" autocomplete="organization">
+          </div>
+          <div class="field">
+            <label for="order-phone">Your WhatsApp number, with country code</label>
+            <input type="text" id="order-phone" inputmode="tel" maxlength="24" required placeholder="e.g. +91 98765 43210" autocomplete="tel">
+          </div>
+        </div>
+        <div class="field">
+          <label for="order-message">Message your customers start with <span class="hint">(optional)</span><span class="field-count" id="order-count"></span></label>
+          <textarea id="order-message" rows="2" maxlength="300" placeholder="e.g. Hi Sweet Crumbs! I'd like to order a cake."></textarea>
+        </div>
+        <button type="submit" class="btn primary big" id="order-create">📲 Create link &amp; QR</button>
+      </form>
+
+      <div id="order-result" class="card order-result" hidden aria-live="polite">
+        <div class="qr-wrap"><img id="order-qr" alt="QR code that opens a WhatsApp chat with your business" width="220" height="220"></div>
+        <div class="order-info">
+          <h3 class="flush">Your order link</h3>
+          <p class="hint">Opens a chat with <strong id="order-phone-out"></strong> and this message: “<span id="order-message-out"></span>”</p>
+          <label for="order-link" class="sr">Order link</label>
+          <input type="text" id="order-link" readonly>
+          <div class="btns">
+            <button type="button" class="btn small copy" id="order-copy">Copy link</button>
+            <a class="btn small ghost" id="order-download" download="locallift-order-qr.svg">⬇ Download QR</a>
+            <button type="button" class="btn small wa" id="order-open">Test in WhatsApp</button>
+          </div>
+          <p class="hint">Tip: print the QR for your counter, packaging or menu, and put the link in your Instagram bio.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOL: Google review reply drafts -->
+    <section id="view-review" class="view" hidden aria-labelledby="review-title">
+      <form id="review-form" class="card" novalidate>
+        <div class="actions-row">
+          <h2 id="review-title" class="flush">Reply to a Google review</h2>
+          <button type="button" class="btn ghost small" id="review-example">⭐ Try example</button>
+        </div>
+        <p class="hint tool-intro">Paste a review from your Google Business Profile and Gemini drafts a reply. Edit it, copy it, and post it yourself on Google.</p>
+        <p id="review-error" class="error" role="alert" hidden></p>
+        <div class="row two">
+          <div class="field">
+            <label for="review-business">Business name</label>
+            <input type="text" id="review-business" maxlength="80" required placeholder="e.g. Sweet Crumbs by Priya" autocomplete="organization">
+          </div>
+          <div class="field">
+            <label for="review-reviewer">Reviewer's name <span class="hint">(optional)</span></label>
+            <input type="text" id="review-reviewer" maxlength="60" placeholder="e.g. Anjali K.">
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" id="rating-label">Star rating <span class="hint">(optional)</span></span>
+          <div class="chips" role="group" aria-labelledby="rating-label" id="review-ratings"></div>
+        </div>
+        <div class="field">
+          <label for="review-text">The review<span class="field-count" id="review-count"></span></label>
+          <textarea id="review-text" rows="4" maxlength="1500" required placeholder="Paste the customer's review here"></textarea>
+        </div>
+        <div class="field">
+          <span class="label" id="rlang-label">Reply language</span>
+          <div class="chips" role="group" aria-labelledby="rlang-label" id="review-langs"></div>
+        </div>
+        <div class="field">
+          <span class="label" id="rtone-label">Tone</span>
+          <div class="chips" role="group" aria-labelledby="rtone-label" id="review-tones"></div>
+        </div>
+        <button type="submit" class="btn primary big" id="review-create">✍️ Draft my reply</button>
+      </form>
+
+      <div id="review-loading" class="card review-out" hidden aria-live="polite" aria-busy="true">
+        <p class="gen-hint">Reading the review and drafting a reply…</p>
+        <div class="sk title"></div><div class="sk w90"></div><div class="sk w80"></div><div class="sk w60"></div>
+      </div>
+      <article id="review-result" class="card post review-out" hidden>
+        <h3>Your reply draft <span id="review-sentiment" class="badge"></span></h3>
+        <textarea id="review-reply" aria-label="Reply draft" maxlength="1500"></textarea>
+        <div class="bar">
+          <span class="count" id="review-reply-count"></span>
+          <div class="btns">
+            <button type="button" class="btn small ghost" id="review-again">🔄 Another version</button>
+            <button type="button" class="btn small copy" id="review-copy">Copy</button>
+          </div>
+        </div>
+        <p class="ai-note">Drafted by Gemini AI. LocalLift isn't connected to your Google account and never posts for you: paste this reply under the review in Google Business Profile.</p>
+      </article>
     </section>
   </main>
 

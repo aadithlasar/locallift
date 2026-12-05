@@ -35,6 +35,7 @@
     } catch {
       opts = { languages: [{ name: 'Marathi', native: 'मराठी' }], tones: ['Friendly'], festival: null };
     }
+    state.opts = opts;
     state.languages = opts.languages;
     makeChips($('langs'), opts.languages.map((l) => l.name), state.lang, (n) => `${n} · ${nativeOf(n)}`, (v) => (state.lang = v));
     makeChips($('tones'), opts.tones, state.tone, (v) => v, (v) => (state.tone = v));
@@ -70,7 +71,11 @@
 
   // ---------- Flow ----------
   const views = { form: $('view-form'), gen: $('view-gen'), error: $('view-error'), results: $('view-results') };
+  const tools = { order: $('view-order'), review: $('view-review') };
   function show(name) {
+    state.view = name;
+    for (const t of Object.values(tools)) t.hidden = true;
+    document.querySelector('.steps').hidden = false;
     for (const [k, el] of Object.entries(views)) el.hidden = k !== name;
     const idx = { form: 0, gen: 1, error: 1, results: 2 }[name];
     ['s1', 's2', 's3'].forEach((id, i) => ($(id).className = i < idx ? 'done' : i === idx ? 'active' : ''));
@@ -315,6 +320,178 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
   }
 
+  // ---------- Tools: mode switcher ----------
+  const modes = [...document.querySelectorAll('.mode')];
+  function setMode(mode) {
+    modes.forEach((m) => m.setAttribute('aria-pressed', String(m.dataset.mode === mode)));
+    if (mode === 'posts') return show(state.view || 'form');
+    for (const el of Object.values(views)) el.hidden = true;
+    for (const [k, el] of Object.entries(tools)) el.hidden = k !== mode;
+    document.querySelector('.steps').hidden = true;
+    $('sticky').classList.remove('show');
+    // Reuse the business name from the posts form.
+    const biz = $('businessName').value.trim();
+    for (const id of ['order-business', 'review-business']) if (biz && !$(id).value.trim()) $(id).value = biz;
+    window.scrollTo({ top: 0 });
+  }
+  modes.forEach((m) => m.addEventListener('click', () => setMode(m.dataset.mode)));
+
+  async function postJson(url, data, timeoutMs = 60_000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), signal: controller.signal });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || 'Something went wrong. Please try again.');
+      return body;
+    } catch (err) {
+      if (err.name === 'AbortError') throw new Error('This is taking too long. Please try again.');
+      if (navigator.onLine === false) throw new Error('You seem to be offline. Check your connection and try again.');
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  const friendly = (msg) =>
+    msg.replace(/\bphone\b/g, 'WhatsApp number').replace(/\bbusinessName\b/g, 'business name').replace(/\breview is required\b/, 'please paste the review').replace(/^\w/, (c) => c.toUpperCase());
+  function flashCopy(btn, ok, label) {
+    btn.textContent = ok ? '✓ Copied' : 'Select & copy';
+    btn.classList.toggle('copied', ok);
+    toast(ok ? 'Copied to clipboard' : 'Copy blocked: text selected, press Ctrl/Cmd+C');
+    setTimeout(() => {
+      btn.textContent = label;
+      btn.classList.remove('copied');
+    }, 1600);
+  }
+  const counterFor = (input, out, max) => {
+    const u = () => ($(out).textContent = `${$(input).value.length}/${max}`);
+    $(input).addEventListener('input', u);
+    u();
+  };
+
+  // ---------- Tool: WhatsApp order link + QR (no message is ever sent) ----------
+  counterFor('order-message', 'order-count', 300);
+  $('order-example').addEventListener('click', () => {
+    $('order-business').value = EXAMPLE.businessName;
+    $('order-phone').value = '+91 98765 43210';
+    $('order-message').value = "Hi Sweet Crumbs! I'd like to order a cake for this weekend.";
+    $('order-message').dispatchEvent(new Event('input'));
+    $('order-error').hidden = true;
+    toast('Example filled in (sample number)');
+  });
+  let orderUrl = '';
+  $('order-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('order-create');
+    if (!$('order-phone').value.trim()) {
+      $('order-error').textContent = 'Please add your WhatsApp number with the country code, e.g. +91 98765 43210.';
+      $('order-error').hidden = false;
+      return $('order-phone').focus();
+    }
+    btn.disabled = true;
+    try {
+      const r = await postJson('/api/order-link', { businessName: $('order-business').value, phone: $('order-phone').value, message: $('order-message').value });
+      orderUrl = r.link;
+      const qr = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(r.qrSvg);
+      $('order-qr').src = qr;
+      $('order-download').href = qr;
+      $('order-link').value = r.link;
+      $('order-phone-out').textContent = r.phone;
+      $('order-message-out').textContent = r.message;
+      $('order-error').hidden = true;
+      $('order-result').hidden = false;
+      $('order-result').scrollIntoView({ block: 'nearest' });
+    } catch (err) {
+      $('order-error').textContent = friendly(err.message);
+      $('order-error').hidden = false;
+      $('order-result').hidden = true;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  $('order-copy').addEventListener('click', async () => flashCopy($('order-copy'), await copyText($('order-link').value, $('order-link')), 'Copy link'));
+  $('order-open').addEventListener('click', () => orderUrl && window.open(orderUrl, '_blank', 'noopener'));
+
+  // ---------- Tool: Google review reply drafts ----------
+  const review = { rating: '', language: 'Same as review', tone: 'Warm', busy: false };
+  const REVIEW_EXAMPLE = {
+    business: 'Sweet Crumbs by Priya',
+    reviewer: 'Anjali K.',
+    rating: '3',
+    text: "The chocolate truffle cake tasted amazing and the kids loved it! But the delivery came 40 minutes late for my daughter's birthday, so we had to cut the cake after the guests started leaving.",
+  };
+  counterFor('review-text', 'review-count', 1500);
+  function renderRatings() {
+    makeChips($('review-ratings'), ['', '1', '2', '3', '4', '5'], review.rating, (v) => (v ? '★'.repeat(+v) : 'Not given'), (v) => (review.rating = v));
+  }
+  function initReviewOptions(opts) {
+    const r = opts?.review || { languages: ['Same as review', 'English', 'Marathi'], tones: ['Warm', 'Professional'] };
+    makeChips($('review-langs'), r.languages, review.language, (n) => (state.languages.some((l) => l.name === n) ? `${n} · ${nativeOf(n)}` : n), (v) => (review.language = v));
+    makeChips($('review-tones'), r.tones, review.tone, (v) => v, (v) => (review.tone = v));
+    renderRatings();
+  }
+  $('review-example').addEventListener('click', () => {
+    $('review-business').value = REVIEW_EXAMPLE.business;
+    $('review-reviewer').value = REVIEW_EXAMPLE.reviewer;
+    $('review-text').value = REVIEW_EXAMPLE.text;
+    $('review-text').dispatchEvent(new Event('input'));
+    review.rating = REVIEW_EXAMPLE.rating;
+    renderRatings();
+    $('review-error').hidden = true;
+    toast('Example review filled in');
+  });
+  const updateReplyCount = () => ($('review-reply-count').textContent = `${$('review-reply').value.length} characters`);
+  $('review-reply').addEventListener('input', updateReplyCount);
+
+  async function draftReply() {
+    if (review.busy) return;
+    const data = {
+      businessName: $('review-business').value,
+      reviewer: $('review-reviewer').value,
+      review: $('review-text').value,
+      rating: review.rating,
+      language: review.language,
+      tone: review.tone,
+    };
+    const missing = [!data.businessName.trim() && 'business name', data.review.trim().length < 3 && 'the review'].filter(Boolean);
+    if (missing.length) {
+      $('review-error').textContent = `Please add ${missing.join(' and ')}, or tap “Try example”.`;
+      $('review-error').hidden = false;
+      return $(!data.businessName.trim() ? 'review-business' : 'review-text').focus();
+    }
+    review.busy = true;
+    $('review-create').disabled = $('review-again').disabled = true;
+    $('review-error').hidden = true;
+    $('review-result').hidden = true;
+    $('review-loading').hidden = false;
+    $('review-loading').scrollIntoView({ block: 'nearest' });
+    try {
+      const r = await postJson('/api/review-reply', data);
+      $('review-reply').value = r.reply;
+      updateReplyCount();
+      const s = $('review-sentiment');
+      s.textContent = r.sentiment ? `${{ positive: '😊', mixed: '😐', negative: '😟' }[r.sentiment]} ${r.sentiment} review` : '';
+      s.className = `badge ${r.sentiment}`;
+      s.hidden = !r.sentiment;
+      $('review-result').hidden = false;
+      $('review-result').scrollIntoView({ block: 'nearest' });
+    } catch (err) {
+      $('review-error').textContent = friendly(err.message);
+      $('review-error').hidden = false;
+      $('review-error').scrollIntoView({ block: 'nearest' });
+    } finally {
+      $('review-loading').hidden = true;
+      $('review-create').disabled = $('review-again').disabled = false;
+      review.busy = false;
+    }
+  }
+  $('review-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    draftReply();
+  });
+  $('review-again').addEventListener('click', draftReply);
+  $('review-copy').addEventListener('click', async () => flashCopy($('review-copy'), await copyText($('review-reply').value, $('review-reply')), 'Copy'));
+
   updateCounter();
-  loadOptions();
+  loadOptions().then(() => initReviewOptions(state.opts));
 })();

@@ -15,10 +15,12 @@ Built with Node.js 24 + Express, Gemini on Vertex AI (Application Default Creden
   - **Instagram:** English and regional captions in editable text boxes, with character counts, Copy and Share, plus tap-to-add hashtag chips.
   - **WhatsApp:** English and regional messages with Copy, Share and **Share on WhatsApp** (opens `wa.me` with the text).
   - **Week plan:** 7 dated post ideas you can swipe through.
+- **📲 Order QR:** enter your WhatsApp number with its country code and an optional opening message. LocalLift builds a `wa.me` order link and a QR code, generated on the server with the `qrcode` package so no third-party QR service is used. You can then copy the link, download the QR as SVG, or test it. Nothing is ever sent automatically: WhatsApp just opens the chat with the message ready.
+- **⭐ Review reply:** paste a Google review, with an optional reviewer name and star rating, and choose the reply language ("Same as review", English or a regional language) and tone (Warm or Professional). Gemini drafts an editable reply with a sentiment badge, ready to copy. LocalLift isn't connected to any Google account and never posts the reply; the owner pastes it into Google Business Profile.
 - Loading progress with skeleton cards, friendly error and retry states, and a sticky Regenerate bar. It works on mobile and respects `prefers-reduced-motion`.
 - Safety:
   - Inputs are validated and length-limited (10 KB body limit), and language, tone and festival must come from fixed lists.
-  - Requests are limited to 15 per minute per client.
+  - Gemini requests (posts and review replies together) are limited to 15 per minute per client.
   - Gemini output is rendered as text only, behind a strict Content Security Policy.
   - Internal errors are never sent to the browser.
 
@@ -52,6 +54,9 @@ npm test
 curl -s -X POST localhost:8080/api/generate -H 'Content-Type: application/json' \
   -d '{"businessName":"Sweet Crumbs by Priya","product":"Homemade celebration cakes","price":"₹650 per kg","offer":"10% off weekend orders placed by Friday","language":"Marathi","festival":"Christmas"}'
 ```
+
+- `POST /api/order-link` takes `phone`, which must include the country code (e.g. `+91 98765 43210`), plus optional `businessName` and `message` (up to 300 characters). It returns `phone`, `message`, `link` (`https://wa.me/<digits>?text=…`) and `qrSvg`. It makes no Gemini call.
+- `POST /api/review-reply` takes `businessName` and `review` (both required, review up to 1500 characters), plus optional `reviewer`, `rating` (1–5), `language` (default `Same as review`) and `tone` (`Warm` or `Professional`). It returns `reply` and `sentiment` (`positive`, `mixed` or `negative`).
 
 A `502` response means Gemini couldn't be reached; the server log shows the real reason. A `403 … eligible paid billing account` error means the project's billing account must be a paid (non-trial) account; see PREP.md.
 
