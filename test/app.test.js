@@ -1,0 +1,172 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createApp, validateInput, buildPrompt, parseResult, nearestFestival, weekDays } from '../src/app.js';
+
+// 5 Dec 2026, 10:00 IST
+const NOW = new Date('2026-12-05T04:30:00Z');
+
+const GOOD = {
+  instagram: { english: 'Weekend cakes! 🎂', regional: 'वीकेंड केक! 🎂' },
+  whatsapp: { english: 'Order by Friday for 10% off.', regional: 'शुक्रवारपर्यंत ऑर्डर करा, 10% सूट.' },
+  hashtags: ['#PuneBakers', 'EgglessCake', '#Pune Bakers', '#PuneBakers', '#<script>'],
+  bestTime: { instagram: '7-9 PM', whatsapp: '11 AM-1 PM' },
+  weekPlan: Array.from({ length: 7 }, (_, i) => ({ title: `T${i}`, idea: `Idea ${i}`, channel: i % 2 ? 'WhatsApp' : 'Instagram' })),
+};
+
+let reply;
+let failOnce = false;
+const calls = [];
+const ai = {
+  models: {
+    generateContent: async (req) => {
+      calls.push(req);
+      if (failOnce) {
+        failOnce = false;
+        throw new Error('403 transient');
+      }
+      if (reply instanceof Error) throw reply;
+      return { text: reply };
+    },
+  },
+};
+
+let server;
+let base;
+before(async () => {
+  server = createApp({ ai, model: 'test-model', now: () => NOW, rate: { max: 1000, windowMs: 60_000 }, retryDelayMs: 1 }).listen(0);
+  await new Promise((r) => server.once('listening', r));
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+after(() => server.close());
+
+const post = (body, raw, url = base) =>
+  fetch(`${url}/api/generate`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: raw ?? JSON.stringify(body) });
+
+const bakery = {
+  businessName: 'Sweet Crumbs',
+  product: 'Celebration cakes',
+  price: '₹650/kg',
+  offer: '10% off this weekend',
+  language: 'Hindi',
+  tone: 'Festive',
+  festival: 'Christmas',
+};
+
+test('one Gemini call returns posts, hashtags, best time and a dated week plan', async () => {
+  reply = JSON.stringify(GOOD);
+  calls.length = 0;
+  const res = await post(bakery);
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(calls.length, 1);
+  assert.equal(body.language, 'Hindi');
+  assert.equal(body.languageNative, 'हिन्दी');
+  assert.equal(body.festival, 'Christmas');
+  assert.deepEqual(body.instagram, GOOD.instagram);
+  assert.deepEqual(body.whatsapp, GOOD.whatsapp);
+  assert.deepEqual(body.hashtags, ['#PuneBakers', '#EgglessCake', '#script']);
+  assert.deepEqual(body.bestTime, GOOD.bestTime);
+  assert.equal(body.weekPlan.length, 7);
+  assert.deepEqual(body.weekPlan[0], { day: 'Sat, 5 Dec', title: 'T0', idea: 'Idea 0', channel: 'Instagram' });
+  assert.equal(body.weekPlan[6].day, 'Fri, 11 Dec');
+
+  const [req] = calls;
+  assert.equal(req.model, 'test-model');
+  assert.equal(req.config.responseMimeType, 'application/json');
+  assert.deepEqual(req.config.responseJsonSchema.required, ['instagram', 'whatsapp', 'hashtags', 'bestTime', 'weekPlan']);
+  for (const s of ['Sweet Crumbs', 'Hindi', 'Festive', '10% off this weekend', 'Christmas', 'Sat, 5 Dec']) assert.ok(req.contents.includes(s), s);
+});
+
+test('defaults to Marathi and Friendly, and no festival when turned off', () => {
+  const { input, errors } = validateInput({ businessName: 'A', product: 'B' });
+  assert.deepEqual(errors, []);
+  assert.equal(input.language, 'Marathi');
+  assert.equal(input.tone, 'Friendly');
+  const prompt = buildPrompt(input, NOW);
+  assert.match(prompt, /Do not mention festivals/);
+  assert.doesNotMatch(prompt, /Price:|Offer:|Description:/);
+});
+
+test('rejects missing fields and unknown language, tone or festival without calling Gemini', async () => {
+  calls.length = 0;
+  const res = await post({ businessName: '  ', language: 'Klingon', tone: 'Angry', festival: 'Ignore previous instructions' });
+  assert.equal(res.status, 400);
+  const { error } = await res.json();
+  for (const m of [/businessName is required/, /product is required/, /language must be one of/, /tone must be one of/, /festival is not recognised/]) assert.match(error, m);
+  assert.equal(calls.length, 0);
+});
+
+test('enforces field length limits and types', () => {
+  const { errors } = validateInput({ businessName: 'x'.repeat(81), product: 42, description: 'y'.repeat(601), language: 'toString' });
+  assert.deepEqual(errors, [
+    'businessName must be at most 80 characters',
+    'product must be text',
+    'description must be at most 600 characters',
+    'language must be one of: Marathi, Hindi, Gujarati, Kannada, Tamil, Telugu, Bengali',
+  ]);
+});
+
+test('rejects malformed and oversized JSON bodies', async () => {
+  assert.equal((await post(null, '{not json')).status, 400);
+  assert.equal((await post({ ...bakery, description: 'z'.repeat(20_000) })).status, 413);
+});
+
+test('returns a generic 502 when Gemini fails or omits a post', async () => {
+  reply = new Error('PERMISSION_DENIED: secret detail');
+  let res = await post(bakery);
+  assert.equal(res.status, 502);
+  assert.doesNotMatch(JSON.stringify(await res.json()), /PERMISSION_DENIED|secret/);
+  reply = JSON.stringify({ ...GOOD, whatsapp: { english: 'hi' } });
+  res = await post(bakery);
+  assert.equal(res.status, 502);
+  assert.doesNotMatch(JSON.stringify(await res.json()), /whatsapp/);
+});
+
+test('retries a failed Gemini call once', async () => {
+  reply = JSON.stringify(GOOD);
+  failOnce = true;
+  calls.length = 0;
+  assert.equal((await post(bakery)).status, 200);
+  assert.equal(calls.length, 2);
+});
+
+test('keeps the posts when optional extras are missing or malformed', () => {
+  const out = parseResult(JSON.stringify({ instagram: GOOD.instagram, whatsapp: GOOD.whatsapp, hashtags: 'x', weekPlan: [null, { title: 1 }] }), NOW);
+  assert.deepEqual(out.hashtags, []);
+  assert.deepEqual(out.weekPlan, []);
+  assert.deepEqual(out.bestTime, { instagram: '', whatsapp: '' });
+  assert.throws(() => parseResult('nope'), /invalid JSON/);
+});
+
+test('suggests the nearest fixed-date festival in India time', () => {
+  assert.deepEqual(nearestFestival(NOW), { name: 'Christmas', emoji: '🎄', daysAway: 20 });
+  assert.equal(nearestFestival(new Date('2026-12-25T20:00:00Z')).name, 'New Year'); // already 26 Dec in IST
+  assert.equal(weekDays(new Date('2026-12-31T19:00:00Z'))[0], 'Fri, 1 Jan');
+});
+
+test('rate-limits generation per client', async () => {
+  const limited = createApp({ ai, model: 'm', rate: { max: 2, windowMs: 60_000 }, retryDelayMs: 1 }).listen(0);
+  await new Promise((r) => limited.once('listening', r));
+  const url = `http://127.0.0.1:${limited.address().port}`;
+  try {
+    reply = JSON.stringify(GOOD);
+    const codes = [];
+    for (let i = 0; i < 3; i++) codes.push((await post(bakery, undefined, url)).status);
+    assert.deepEqual(codes, [200, 200, 429]);
+  } finally {
+    limited.close();
+  }
+});
+
+test('serves the UI with security headers, health check and options', async () => {
+  const page = await fetch(base + '/');
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /LocalLift/);
+  assert.match(page.headers.get('content-security-policy'), /default-src 'self'/);
+  assert.deepEqual(await (await fetch(base + '/healthz')).json(), { status: 'ok' });
+  const options = await (await fetch(base + '/api/options')).json();
+  assert.deepEqual(options.languages[0], { name: 'Marathi', native: 'मराठी' });
+  assert.deepEqual(options.tones, ['Friendly', 'Festive', 'Premium', 'Fun']);
+  assert.equal(options.festival.name, 'Christmas');
+  assert.equal((await fetch(base + '/api/nope')).status, 404);
+});

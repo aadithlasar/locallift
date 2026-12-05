@@ -1,0 +1,21 @@
+{
+  "name": "locallift",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LocalLift: bilingual marketing copy for small local businesses (hackathon starter)",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@google/genai": "3.7.0",
+    "dotenv": "18.0.10",
+    "express": "5.3.0"
+  }
+}

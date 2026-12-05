@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LocalLift: UI prototype (design example)</title>
+<style>
+  :root {
+    --saffron: #f08c00;
+    --terra: #c4511f;
+    --terra-dark: #a3401a;
+    --cream: #fff8ef;
+    --card: #ffffff;
+    --ink: #2b2118;
+    --muted: #6b5d50;
+    --line: #ecdcc9;
+    --soft: #fdf0e1;
+    --ok: #1e7b45;
+    --ok-bg: #e5f5ea;
+    --radius: 18px;
+    --shadow: 0 6px 24px rgba(164, 72, 20, .08);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--cream); line-height: 1.5; padding-bottom: 96px; }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; border-radius: 10px; }
+
+  .notice { background: #fff0c2; color: #6b4a00; font-size: .78rem; font-weight: 700; letter-spacing: .03em; text-align: center; padding: .45rem 1rem; }
+
+  header { text-align: center; padding: 1.6rem 1rem .6rem; animation: rise .6s ease both; }
+  .logo { font-size: clamp(1.9rem, 6vw, 2.6rem); font-weight: 800; letter-spacing: -.03em; margin: 0; }
+  .logo span { color: var(--terra); }
+  header p { margin: .3rem auto 0; max-width: 32rem; color: var(--muted); }
+
+  .steps { display: flex; justify-content: center; gap: .5rem; margin: 1rem auto 0; padding: 0; list-style: none; flex-wrap: wrap; }
+  .steps li { font-size: .8rem; font-weight: 700; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: .3rem .8rem; transition: all .3s; }
+  .steps li.active { background: var(--terra); border-color: var(--terra); color: #fff; }
+  .steps li.done { background: var(--soft); color: var(--terra-dark); }
+
+  main { max-width: 64rem; margin: 0 auto; padding: 1rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem; }
+  section[hidden] { display: none !important; }
+  .view { animation: rise .45s ease both; }
+
+  h2 { font-size: 1.2rem; margin: 0 0 1rem; }
+  .row { display: grid; gap: .9rem; }
+  @media (min-width: 720px) { .row.two { grid-template-columns: 1fr 1fr; } }
+  label, .label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: .35rem; }
+  .hint { font-weight: 400; color: var(--muted); font-size: .82rem; }
+  input[type=text], textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 14px; padding: .8rem .9rem; background: #fffdfa; min-height: 48px; transition: border-color .2s, box-shadow .2s; }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--saffron); box-shadow: 0 0 0 4px rgba(240, 140, 0, .18); }
+  textarea { resize: vertical; }
+  .field { margin-bottom: 1rem; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chip { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: .55rem 1rem; min-height: 44px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .15s; }
+  .chip:hover { border-color: var(--saffron); }
+  .chip[aria-pressed=true] { background: var(--terra); border-color: var(--terra); color: #fff; animation: bounce .35s ease; }
+  .chip.festival[aria-pressed=true] { background: #1f7a4a; border-color: #1f7a4a; }
+  .chip.small { min-height: 36px; padding: .35rem .75rem; font-size: .85rem; }
+
+  .btn { border: 0; border-radius: 14px; padding: .85rem 1.3rem; min-height: 48px; font-weight: 700; cursor: pointer; transition: transform .12s, background .2s, box-shadow .2s; }
+  .btn:active { transform: scale(.97); }
+  .btn.primary { background: linear-gradient(135deg, var(--saffron), var(--terra)); color: #fff; box-shadow: 0 8px 20px rgba(196, 81, 31, .28); }
+  .btn.primary:hover { box-shadow: 0 10px 26px rgba(196, 81, 31, .38); }
+  .btn.big { width: 100%; font-size: 1.15rem; padding: 1.05rem; }
+  .btn.ghost { background: #fff; border: 1.5px solid var(--line); }
+  .btn.ghost:hover { border-color: var(--saffron); }
+  .btn.small { min-height: 40px; padding: .5rem .9rem; font-size: .88rem; border-radius: 12px; }
+  .btn.copy { background: var(--soft); color: var(--terra-dark); border: 1.5px solid #f6d3b4; }
+  .btn.copy.copied { background: var(--ok-bg); color: var(--ok); border-color: #b9e3c6; animation: pop .35s ease; }
+  .btn.wa { background: #25a35a; color: #fff; }
+  .actions-row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .error { background: #fde8e6; color: #9b2c1c; border-radius: 12px; padding: .6rem .85rem; font-size: .9rem; margin: 0 0 1rem; }
+
+  /* Generating */
+  .progress { height: 10px; border-radius: 999px; background: var(--soft); overflow: hidden; margin: .5rem 0 1rem; }
+  .progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--saffron), var(--terra)); border-radius: inherit; transition: width .2s linear; }
+  .gen-hint { text-align: center; font-weight: 700; color: var(--terra-dark); min-height: 1.6em; transition: opacity .25s; }
+  .skeletons { display: grid; gap: 1rem; margin-top: 1rem; }
+  @media (min-width: 720px) { .skeletons { grid-template-columns: 1fr 1fr; } }
+  .sk { height: 12px; border-radius: 8px; margin: .7rem 0; background: linear-gradient(90deg, #f6ebde 25%, #fff6ec 50%, #f6ebde 75%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+  .sk.title { width: 40%; height: 16px; }
+  .sk.w80 { width: 80%; } .sk.w60 { width: 60%; } .sk.w90 { width: 90%; }
+
+  /* Results */
+  .tabs { position: relative; display: flex; background: var(--soft); border-radius: 14px; padding: 4px; margin-bottom: 1rem; }
+  .tab { flex: 1; position: relative; z-index: 1; border: 0; background: transparent; padding: .7rem .4rem; min-height: 44px; font-weight: 700; color: var(--muted); cursor: pointer; border-radius: 10px; transition: color .25s; }
+  .tab[aria-selected=true] { color: var(--terra-dark); }
+  @media (max-width: 480px) { .tab { font-size: .88rem; white-space: nowrap; padding: .7rem .2rem; } }
+  .tab-indicator { position: absolute; top: 4px; bottom: 4px; left: 4px; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.06); transition: transform .3s cubic-bezier(.2,.8,.2,1), width .3s; }
+  .tab-indicator::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: 3px; height: 3px; border-radius: 3px; background: var(--terra); }
+  .panel { animation: fade .3s ease both; }
+  .meta { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 1rem; }
+  .badge { display: inline-flex; align-items: center; gap: .35rem; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: .35rem .8rem; font-size: .85rem; font-weight: 600; }
+  .badge.time { background: #eef6ff; border-color: #cfe2fb; color: #1d4f8a; }
+  .pair { display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .pair { grid-template-columns: 1fr 1fr; } }
+  .post { display: flex; flex-direction: column; gap: .7rem; opacity: 0; animation: rise .45s ease forwards; }
+  .post:nth-child(2) { animation-delay: .12s; }
+  .post h3 { margin: 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+  .post h3 small { font-weight: 600; color: var(--muted); font-size: .78rem; }
+  .post textarea { min-height: 13rem; font-size: 1rem; line-height: 1.55; }
+  .post .bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
+  .count { font-size: .8rem; color: var(--muted); }
+  .btns { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .tags-title { font-size: .82rem; font-weight: 700; color: var(--muted); margin: 1rem 0 .5rem; }
+
+  .week { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 78%); gap: .9rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: .3rem .2rem 1rem; -webkit-overflow-scrolling: touch; }
+  @media (min-width: 760px) { .week { grid-auto-columns: 240px; } }
+  .day { scroll-snap-align: start; opacity: 0; animation: rise .4s ease forwards; }
+  .day .dname { font-size: .78rem; font-weight: 800; color: var(--terra); text-transform: uppercase; letter-spacing: .06em; }
+  .day h4 { margin: .25rem 0 .4rem; font-size: 1rem; }
+  .day p { margin: 0 0 .6rem; color: var(--muted); font-size: .9rem; }
+  .day .badge { font-size: .75rem; }
+
+  .sticky { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255, 248, 239, .94); backdrop-filter: blur(8px); border-top: 1px solid var(--line); padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom)); display: flex; gap: .6rem; justify-content: center; transform: translateY(110%); transition: transform .35s ease; z-index: 10; }
+  .sticky.show { transform: translateY(0); }
+  .sticky .btn { flex: 1; max-width: 20rem; }
+
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translate(-50%, 20px); background: var(--ink); color: #fff; padding: .55rem 1rem; border-radius: 999px; font-size: .9rem; font-weight: 600; opacity: 0; pointer-events: none; transition: all .25s; z-index: 20; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 1.5rem 1rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes bounce { 0% { transform: scale(1); } 40% { transform: scale(1.1); } 100% { transform: scale(1); } }
+  @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    .post, .day { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+  <div class="notice" role="note">UI PROTOTYPE · DESIGN EXAMPLE ONLY · NO AI, SAMPLE TEXT IS ILLUSTRATIVE</div>
+
+  <header>
+    <h1 class="logo">Local<span>Lift</span></h1>
+    <p>Ready-to-post Instagram captions and WhatsApp messages for your shop, in English and your language.</p>
+    <ol class="steps" aria-label="Progress">
+      <li id="s1" class="active">1 · Your offer</li>
+      <li id="s2">2 · Create</li>
+      <li id="s3">3 · Copy &amp; share</li>
+    </ol>
+  </header>
+
+  <main>
+    <!-- STEP 1 -->
+    <section id="view-form" class="view" aria-labelledby="form-title">
+      <form id="form" class="card" novalidate>
+        <div class="actions-row">
+          <h2 id="form-title" style="margin:0">Tell us about your offer</h2>
+          <button type="button" class="btn ghost small" id="example">🎂 Try example</button>
+        </div>
+        <p id="form-error" class="error" role="alert" hidden></p>
+
+        <div class="row two">
+          <div class="field">
+            <label for="business">Business name</label>
+            <input type="text" id="business" maxlength="80" placeholder="e.g. Sweet Crumbs by Priya" autocomplete="organization">
+          </div>
+          <div class="field">
+            <label for="product">Product or service</label>
+            <input type="text" id="product" maxlength="120" placeholder="e.g. Homemade celebration cakes">
+          </div>
+        </div>
+        <div class="field">
+          <label for="price">Price <span class="hint">(optional)</span></label>
+          <input type="text" id="price" maxlength="40" placeholder="e.g. ₹650 per kg">
+        </div>
+        <div class="field">
+          <label for="offer">Offer and description <span class="hint">: what's special this time?</span></label>
+          <textarea id="offer" rows="4" maxlength="600" placeholder="e.g. Eggless chocolate truffle cakes, baked fresh at home. 10% off weekend orders placed by Friday."></textarea>
+        </div>
+
+        <div class="field">
+          <span class="label" id="lang-label">Regional language</span>
+          <div class="chips" role="group" aria-labelledby="lang-label" id="langs"></div>
+        </div>
+        <div class="field">
+          <span class="label" id="tone-label">Tone</span>
+          <div class="chips" role="group" aria-labelledby="tone-label" id="tones"></div>
+        </div>
+        <div class="field">
+          <span class="label" id="fest-label">Festival touch <span class="hint">: suggested from today's date, tap to turn off</span></span>
+          <div class="chips" role="group" aria-labelledby="fest-label">
+            <button type="button" class="chip festival" id="festival" aria-pressed="true"></button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn primary big" id="create">✨ Create my posts</button>
+      </form>
+    </section>
+
+    <!-- STEP 2 -->
+    <section id="view-gen" class="view card" hidden aria-live="polite" aria-busy="true">
+      <h2 style="text-align:center">Creating your posts…</h2>
+      <div class="progress" role="progressbar" aria-label="Creating posts" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="bar"></span></div>
+      <p class="gen-hint" id="gen-hint">Reading your offer…</p>
+      <div class="skeletons" aria-hidden="true">
+        <div class="card"><div class="sk title"></div><div class="sk w90"></div><div class="sk w80"></div><div class="sk w60"></div><div class="sk w80"></div></div>
+        <div class="card"><div class="sk title"></div><div class="sk w80"></div><div class="sk w90"></div><div class="sk w60"></div><div class="sk w80"></div></div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section id="view-results" class="view" hidden aria-labelledby="results-title">
+      <div class="actions-row">
+        <h2 id="results-title" style="margin:0">Your posts are ready 🎉</h2>
+        <button type="button" class="btn ghost small" id="edit">← Edit details</button>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Post type">
+        <span class="tab-indicator" id="indicator" aria-hidden="true"></span>
+        <button class="tab" role="tab" id="tab-instagram" aria-controls="panel" aria-selected="true" data-tab="instagram">📸 Instagram</button>
+        <button class="tab" role="tab" id="tab-whatsapp" aria-controls="panel" aria-selected="false" data-tab="whatsapp" tabindex="-1">💬 WhatsApp</button>
+        <button class="tab" role="tab" id="tab-week" aria-controls="panel" aria-selected="false" data-tab="week" tabindex="-1">📅 Week plan</button>
+      </div>
+      <div id="panel" role="tabpanel" aria-labelledby="tab-instagram"></div>
+    </section>
+  </main>
+
+  <div class="sticky" id="sticky">
+    <button type="button" class="btn ghost" id="sticky-edit">Edit</button>
+    <button type="button" class="btn primary" id="regen">🔄 Regenerate</button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer>Design prototype for the LocalLift hackathon project · Always review posts before sharing</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const LANGS = { Marathi: 'मराठी', Hindi: 'हिन्दी', Gujarati: 'ગુજરાતી', Kannada: 'ಕನ್ನಡ', Tamil: 'தமிழ்', Telugu: 'తెలుగు', Bengali: 'বাংলা' };
+  const TONES = ['Friendly', 'Festive', 'Premium', 'Fun'];
+  const state = { lang: 'Marathi', tone: 'Friendly', festivalOn: true, tab: 'instagram', variant: 0, posts: null };
+
+  // Fixed-date festivals only (lunar festivals vary by year and are left out of this prototype).
+  const FESTIVALS = [
+    { m: 1, d: 1, name: 'New Year', emoji: '🎉' },
+    { m: 1, d: 14, name: 'Makar Sankranti', emoji: '🪁' },
+    { m: 1, d: 26, name: 'Republic Day', emoji: '🇮🇳' },
+    { m: 2, d: 14, name: "Valentine's Day", emoji: '💝' },
+    { m: 5, d: 1, name: 'Maharashtra Day', emoji: '🚩' },
+    { m: 8, d: 15, name: 'Independence Day', emoji: '🇮🇳' },
+    { m: 12, d: 25, name: 'Christmas', emoji: '🎄' },
+  ];
+  function nearestFestival(today = new Date()) {
+    const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    let best = null;
+    for (const f of FESTIVALS) {
+      for (const y of [t.getFullYear(), t.getFullYear() + 1]) {
+        const date = new Date(y, f.m - 1, f.d);
+        const diff = date - t;
+        if (diff >= 0 && (!best || diff < best.diff)) best = { ...f, diff };
+      }
+    }
+    return best;
+  }
+  const festival = nearestFestival();
+
+  function makeChips(container, values, current, label, onPick) {
+    container.replaceChildren(...values.map((v) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = label(v);
+      b.setAttribute('aria-pressed', String(v === current()));
+      b.addEventListener('click', () => {
+        onPick(v);
+        container.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+      });
+      return b;
+    }));
+  }
+  makeChips($('langs'), Object.keys(LANGS), () => state.lang, (v) => (v === 'Marathi' ? `${v} · ${LANGS[v]}` : v), (v) => (state.lang = v));
+  makeChips($('tones'), TONES, () => state.tone, (v) => v, (v) => (state.tone = v));
+
+  const festBtn = $('festival');
+  festBtn.textContent = `${festival.name} ${festival.emoji}`;
+  festBtn.addEventListener('click', () => {
+    state.festivalOn = !state.festivalOn;
+    festBtn.setAttribute('aria-pressed', String(state.festivalOn));
+    festBtn.textContent = state.festivalOn ? `${festival.name} ${festival.emoji}` : `${festival.name} (off)`;
+  });
+
+  $('example').addEventListener('click', () => {
+    $('business').value = 'Sweet Crumbs by Priya';
+    $('product').value = 'Homemade celebration cakes';
+    $('price').value = '₹650 per kg';
+    $('offer').value = 'Eggless chocolate truffle and pineapple cakes, baked fresh at home in Pune with real butter. 10% off on weekend orders placed by Friday.';
+    $('form-error').hidden = true;
+    toast('Example filled in');
+  });
+
+  // ---- Illustrative sample copy (no AI) ----
+  const OPENERS = {
+    Friendly: ['Weekend plans? Make them sweeter.', 'Something sweet is waiting for you this weekend!'],
+    Festive: ['Celebrate the season with something sweet!', 'Make every celebration a little sweeter!'],
+    Premium: ['Handcrafted indulgence for your weekend.', 'Small batches. Real butter. Pure indulgence.'],
+    Fun: ['Cake o’clock is calling! 🎂', 'Warning: these cakes disappear fast! 😋'],
+  };
+  function samplePosts(d) {
+    const v = state.variant % 2;
+    const fest = state.festivalOn ? festival : null;
+    const opener = OPENERS[state.tone][v];
+    const festLine = fest ? `${fest.emoji} ${fest.name} special!` : '';
+    const priceLine = d.price ? `${d.price}. ` : '';
+    const en = {
+      instagram: [fest ? festLine : '', opener, `${d.product} from ${d.business}, made with love.`, `${priceLine}${d.offer}`.trim()].filter(Boolean).join('\n'),
+      whatsapp: [`Hi! 👋 ${fest ? festLine + ' ' : ''}${d.business} has something for you this week.`, '', `🎂 ${d.product}`, d.price ? `💰 ${d.price}` : '', `🎁 ${d.offer}`, '', 'Reply "ORDER" to book yours. Thank you! 🙏'].filter((l, i, a) => l !== '' || (a[i - 1] !== '' && i > 0)).join('\n'),
+    };
+    const reg = REGIONAL[state.lang] ? REGIONAL[state.lang](d, fest, v) : null;
+    return {
+      instagram: { english: en.instagram, regional: reg ? reg.instagram : FALLBACK(state.lang) },
+      whatsapp: { english: en.whatsapp, regional: reg ? reg.whatsapp : FALLBACK(state.lang) },
+      tags: ['#SweetCrumbs', '#PuneBakers', '#EgglessCake', '#HomeBaker', '#WeekendTreats', fest ? '#' + fest.name.replace(/[^A-Za-z]/g, '') : '#ShopLocal', '#MadeInPune'],
+    };
+  }
+  const FALLBACK = (lang) => `[${lang} · ${LANGS[lang]}]\n\nIn the real app, Gemini writes this post in ${lang}.\nThis prototype includes sample text for Marathi and Hindi only.`;
+  const REGIONAL = {
+    Marathi: (d, f, v) => ({
+      instagram: [f ? `${f.emoji} ${f.name} स्पेशल!` : '', v ? 'या वीकेंडला काहीतरी गोड तुमची वाट पाहत आहे!' : 'वीकेंड आणखी गोड करा!', 'घरी ताजे बनवलेले एगलेस चॉकलेट ट्रफल आणि पायनॅपल केक, पुण्यात.', '₹650 प्रति किलो · शुक्रवारपर्यंत ऑर्डर केल्यास 10% सूट!'].filter(Boolean).join('\n'),
+      whatsapp: [`नमस्कार! 👋 ${f ? f.name + ' निमित्त ' : ''}Sweet Crumbs by Priya घेऊन येत आहे ताजे एगलेस केक.`, '', '🎂 चॉकलेट ट्रफल आणि पायनॅपल', '💰 ₹650 प्रति किलो', '🎁 शुक्रवारपर्यंत ऑर्डर केल्यास 10% सूट', '', 'ऑर्डरसाठी "ORDER" असा रिप्लाय करा. धन्यवाद! 🙏'].join('\n'),
+    }),
+    Hindi: (d, f, v) => ({
+      instagram: [f ? `${f.emoji} ${f.name} स्पेशल!` : '', v ? 'इस वीकेंड कुछ मीठा आपका इंतज़ार कर रहा है!' : 'वीकेंड को बनाइए और भी मीठा!', 'घर पर ताज़ा बने एगलेस चॉकलेट ट्रफल और पाइनएप्पल केक, पुणे में।', '₹650 प्रति किलो · शुक्रवार तक ऑर्डर करें और पाएं 10% छूट!'].filter(Boolean).join('\n'),
+      whatsapp: [`नमस्ते! 👋 ${f ? f.name + ' पर ' : ''}Sweet Crumbs by Priya लाए हैं ताज़ा एगलेस केक।`, '', '🎂 चॉकलेट ट्रफल और पाइनएप्पल', '💰 ₹650 प्रति किलो', '🎁 शुक्रवार तक ऑर्डर पर 10% छूट', '', 'ऑर्डर के लिए "ORDER" लिखकर जवाब दें। धन्यवाद! 🙏'].join('\n'),
+    }),
+  };
+  const WEEK = [
+    ['Mon', 'Behind the scenes', 'Short reel of the cake batter and oven.', 'Instagram'],
+    ['Tue', 'Customer love', 'Share a happy customer review or photo.', 'Instagram'],
+    ['Wed', 'Offer reminder', 'Remind regulars about the weekend discount.', 'WhatsApp'],
+    ['Thu', 'Flavour spotlight', 'Close-up of the chocolate truffle slice.', 'Instagram'],
+    ['Fri', 'Last call', 'Last day to order with 10% off.', 'WhatsApp'],
+    ['Sat', 'Fresh out of the oven', 'Story of today’s deliveries.', 'Instagram'],
+    ['Sun', 'Thank you', 'Thank customers and tease next week.', 'WhatsApp'],
+  ];
+
+  // ---- Flow ----
+  const views = { form: $('view-form'), gen: $('view-gen'), results: $('view-results') };
+  function show(name) {
+    for (const [k, el] of Object.entries(views)) el.hidden = k !== name;
+    const idx = { form: 0, gen: 1, results: 2 }[name];
+    ['s1', 's2', 's3'].forEach((id, i) => { $(id).className = i < idx ? 'done' : i === idx ? 'active' : ''; });
+    $('sticky').classList.toggle('show', name === 'results');
+    window.scrollTo({ top: 0 });
+  }
+  const data = () => ({ business: $('business').value.trim(), product: $('product').value.trim(), price: $('price').value.trim(), offer: $('offer').value.trim() });
+
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = data();
+    const missing = [!d.business && 'business name', !d.product && 'product or service', !d.offer && 'offer'].filter(Boolean);
+    if (missing.length) {
+      $('form-error').textContent = `Please add your ${missing.join(', ')}, or tap “Try example”.`;
+      $('form-error').hidden = false;
+      $(!d.business ? 'business' : !d.product ? 'product' : 'offer').focus();
+      return;
+    }
+    $('form-error').hidden = true;
+    generate(d);
+  });
+
+  function generate(d) {
+    show('gen');
+    const hints = ['Reading your offer…', 'Writing in English…', `Writing in ${state.lang}…`, 'Picking hashtags…', 'Planning your week…'];
+    const start = performance.now();
+    const total = 2000;
+    let i = 0;
+    $('gen-hint').textContent = hints[0];
+    const hintTimer = setInterval(() => { i = (i + 1) % hints.length; $('gen-hint').textContent = hints[i]; }, 420);
+    const tick = () => {
+      const p = Math.min(100, ((performance.now() - start) / total) * 100);
+      $('bar').style.width = p + '%';
+      document.querySelector('.progress').setAttribute('aria-valuenow', String(Math.round(p)));
+      if (p < 100) return requestAnimationFrame(tick);
+      clearInterval(hintTimer);
+      state.posts = samplePosts(d);
+      show('results');
+      selectTab(state.tab, false);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  $('regen').addEventListener('click', () => { state.variant++; generate(data()); });
+  $('edit').addEventListener('click', () => show('form'));
+  $('sticky-edit').addEventListener('click', () => show('form'));
+
+  // ---- Tabs ----
+  const tabs = [...document.querySelectorAll('.tab')];
+  function moveIndicator() {
+    const t = tabs.find((x) => x.getAttribute('aria-selected') === 'true');
+    const ind = $('indicator');
+    ind.style.width = t.offsetWidth + 'px';
+    ind.style.transform = `translateX(${t.offsetLeft - 4}px)`;
+  }
+  function selectTab(name, focus = true) {
+    state.tab = name;
+    tabs.forEach((t) => {
+      const on = t.dataset.tab === name;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on) { $('panel').setAttribute('aria-labelledby', t.id); if (focus) t.focus(); }
+    });
+    moveIndicator();
+    renderPanel();
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => selectTab(t.dataset.tab)));
+  document.querySelector('.tabs').addEventListener('keydown', (e) => {
+    const i = tabs.findIndex((t) => t.dataset.tab === state.tab);
+    if (e.key === 'ArrowRight') selectTab(tabs[(i + 1) % tabs.length].dataset.tab);
+    if (e.key === 'ArrowLeft') selectTab(tabs[(i + tabs.length - 1) % tabs.length].dataset.tab);
+  });
+  window.addEventListener('resize', () => !views.results.hidden && moveIndicator());
+
+  function el(tag, attrs = {}, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') n.className = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v);
+    }
+    n.append(...kids);
+    return n;
+  }
+
+  function postCard(channel, which) {
+    const isEn = which === 'english';
+    const title = `${channel === 'instagram' ? 'Instagram' : 'WhatsApp'} · ${isEn ? 'English' : `${LANGS[state.lang]} (${state.lang})`}`;
+    const ta = el('textarea', { 'aria-label': title, maxlength: '2200' });
+    ta.value = state.posts[channel][which];
+    const count = el('span', { class: 'count' });
+    const updateCount = () => { count.textContent = `${ta.value.length} characters`; state.posts[channel][which] = ta.value; };
+    ta.addEventListener('input', updateCount);
+    updateCount();
+
+    const copyBtn = el('button', { type: 'button', class: 'btn small copy', onclick: async () => {
+      await copyText(ta.value, ta);
+      copyBtn.textContent = '✓ Copied';
+      copyBtn.classList.add('copied');
+      toast('Copied to clipboard');
+      setTimeout(() => { copyBtn.textContent = 'Copy'; copyBtn.classList.remove('copied'); }, 1600);
+    } }, 'Copy');
+    const btns = el('div', { class: 'btns' }, copyBtn);
+    if (navigator.share) {
+      btns.append(el('button', { type: 'button', class: 'btn small ghost', onclick: () => navigator.share({ text: ta.value }).catch(() => {}) }, 'Share'));
+    }
+    if (channel === 'whatsapp') {
+      btns.append(el('button', { type: 'button', class: 'btn small wa', onclick: () => window.open('https://wa.me/?text=' + encodeURIComponent(ta.value), '_blank', 'noopener') }, 'Share on WhatsApp'));
+    }
+    const card = el('article', { class: 'card post' }, el('h3', {}, title, el('small', {}, isEn ? '' : 'Sample text')), ta, el('div', { class: 'bar' }, count, btns));
+    card.dataset.channel = channel;
+    card.dataset.which = which;
+    return card;
+  }
+
+  function renderPanel() {
+    const panel = $('panel');
+    panel.replaceChildren();
+    panel.classList.remove('panel'); void panel.offsetWidth; panel.classList.add('panel');
+    if (state.tab === 'week') {
+      panel.append(
+        el('div', { class: 'meta' }, el('span', { class: 'badge' }, '👉 Swipe to see all 7 days')),
+        el('div', { class: 'week' }, ...WEEK.map(([day, title, idea, ch], i) => {
+          const c = el('article', { class: 'card day', style: `animation-delay:${i * 60}ms` },
+            el('div', { class: 'dname' }, day), el('h4', {}, title), el('p', {}, idea), el('span', { class: 'badge' }, ch === 'Instagram' ? '📸 Instagram' : '💬 WhatsApp'));
+          return c;
+        }))
+      );
+      return;
+    }
+    const best = state.tab === 'instagram' ? '⏰ Best time to post: 7–9 PM' : '⏰ Best time to send: 11 AM–1 PM';
+    panel.append(el('div', { class: 'meta' }, el('span', { class: 'badge time' }, best), state.festivalOn ? el('span', { class: 'badge' }, `${festival.emoji} ${festival.name} touch on`) : ''));
+    const pair = el('div', { class: 'pair' }, postCard(state.tab, 'english'), postCard(state.tab, 'regional'));
+    panel.append(pair);
+    if (state.tab === 'instagram') {
+      panel.append(el('p', { class: 'tags-title' }, 'Tap a hashtag to add it to both captions'),
+        el('div', { class: 'chips' }, ...state.posts.tags.map((tag) => {
+          const b = el('button', { type: 'button', class: 'chip small', 'aria-pressed': 'false', onclick: () => {
+            pair.querySelectorAll('textarea').forEach((ta) => {
+              if (!ta.value.includes(tag)) { ta.value = ta.value.replace(/\s*$/, '') + (/#\S+$/.test(ta.value.trim()) ? ' ' : '\n\n') + tag; ta.dispatchEvent(new Event('input')); }
+            });
+            b.setAttribute('aria-pressed', 'true');
+          } }, tag);
+          return b;
+        })));
+    }
+  }
+
+  async function copyText(text, ta) {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      ta.select();
+      document.execCommand('copy');
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      ta.blur();
+    }
+  }
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1500);
+  }
+})();
+</script>
+</body>
+</html>

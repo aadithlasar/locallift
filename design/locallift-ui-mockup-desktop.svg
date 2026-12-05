@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1040" viewBox="0 0 1440 1040" role="img" aria-labelledby="t d">
+  <title id="t">LocalLift UI design mockup (desktop)</title>
+  <desc id="d">Visual mockup only, not a working app. Form for business details on the left, four editable bilingual results for Instagram and WhatsApp on the right, with illustrative bakery content.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Kohinoor Devanagari", "Noto Sans Devanagari", sans-serif; fill: #1f2933; }
+      .mr { font-family: "Kohinoor Devanagari", "Noto Sans Devanagari", "Mangal", sans-serif; }
+      .h1 { font-size: 30px; font-weight: 700; }
+      .h2 { font-size: 19px; font-weight: 650; }
+      .h3 { font-size: 15px; font-weight: 650; }
+      .lbl { font-size: 13px; font-weight: 600; fill: #3e4954; }
+      .val { font-size: 14px; fill: #1f2933; }
+      .ph { font-size: 14px; fill: #9aa5b1; }
+      .muted { font-size: 14px; fill: #5f6b7a; }
+      .small { font-size: 12px; fill: #5f6b7a; }
+      .body { font-size: 14px; fill: #1f2933; }
+      .btn { font-size: 15px; font-weight: 650; fill: #fff; }
+      .copy { font-size: 13px; font-weight: 600; fill: #b0440f; }
+      .tag { font-size: 12px; font-weight: 700; fill: #8a5a00; letter-spacing: .04em; }
+      .card { fill: #fff; stroke: #eadfd3; stroke-width: 1; }
+      .field { fill: #fff; stroke: #dcd2c7; stroke-width: 1; }
+      .area { fill: #fffdfa; stroke: #dcd2c7; stroke-width: 1; }
+    </style>
+    <filter id="sh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#c2410c" flood-opacity=".07"/></filter>
+  </defs>
+
+  <rect width="1440" height="1040" fill="#fff8f1"/>
+
+  <!-- Mockup notice -->
+  <rect x="0" y="0" width="1440" height="36" fill="#fff1c2"/>
+  <text x="720" y="23" text-anchor="middle" class="tag">DESIGN MOCKUP · NOT A WORKING APP · SAMPLE CONTENT IS ILLUSTRATIVE</text>
+
+  <!-- Header -->
+  <text x="720" y="94" text-anchor="middle" class="h1">Local<tspan fill="#e8590c">Lift</tspan></text>
+  <text x="720" y="124" text-anchor="middle" class="muted">Instagram captions and WhatsApp messages for your business, in English and your language.</text>
+
+  <!-- Form card -->
+  <g filter="url(#sh)"><rect x="48" y="156" width="440" height="812" rx="14" class="card"/></g>
+  <text x="72" y="194" class="h2">Tell us about your business</text>
+
+  <text x="72" y="232" class="lbl">Business name <tspan fill="#c2410c">*</tspan></text>
+  <rect x="72" y="242" width="392" height="42" rx="10" class="field"/>
+  <text x="86" y="268" class="val">Sweet Crumbs by Priya</text>
+
+  <text x="72" y="314" class="lbl">Product or service <tspan fill="#c2410c">*</tspan></text>
+  <rect x="72" y="324" width="392" height="42" rx="10" class="field"/>
+  <text x="86" y="350" class="val">Homemade celebration cakes</text>
+
+  <text x="72" y="396" class="lbl">Description</text>
+  <rect x="72" y="406" width="392" height="96" rx="10" class="field"/>
+  <text x="86" y="432" class="val">Eggless chocolate truffle and pineapple</text>
+  <text x="86" y="452" class="val">cakes, freshly baked at home in Pune.</text>
+  <text x="86" y="472" class="val">Real butter, no preservatives.</text>
+  <text x="452" y="494" text-anchor="end" class="small">94 / 600</text>
+
+  <text x="72" y="532" class="lbl">Price</text>
+  <rect x="72" y="542" width="188" height="42" rx="10" class="field"/>
+  <text x="86" y="568" class="val">₹650 per kg</text>
+  <text x="276" y="532" class="lbl">Offer</text>
+  <rect x="276" y="542" width="188" height="42" rx="10" class="field"/>
+  <text x="290" y="568" class="val">10% off weekend orders</text>
+
+  <text x="72" y="614" class="lbl">Regional language</text>
+  <rect x="72" y="624" width="188" height="42" rx="10" class="field"/>
+  <text x="86" y="650" class="val">Marathi</text>
+  <path d="M238 642 l6 6 l6 -6" fill="none" stroke="#5f6b7a" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="276" y="614" class="lbl">Tone</text>
+  <rect x="276" y="624" width="188" height="42" rx="10" class="field"/>
+  <text x="290" y="650" class="val">Friendly</text>
+  <path d="M442 642 l6 6 l6 -6" fill="none" stroke="#5f6b7a" stroke-width="1.8" stroke-linecap="round"/>
+
+  <rect x="72" y="698" width="392" height="48" rx="10" fill="#e8590c"/>
+  <text x="268" y="728" text-anchor="middle" class="btn">Generate copy</text>
+  <rect x="72" y="758" width="392" height="42" rx="10" fill="none" stroke="#dcd2c7"/>
+  <text x="268" y="784" text-anchor="middle" style="font-size:14px;font-weight:600">Fill bakery demo</text>
+
+  <rect x="72" y="824" width="392" height="120" rx="10" fill="#fbf4ec"/>
+  <text x="88" y="850" class="lbl">How it works</text>
+  <text x="88" y="874" class="small">1. Describe your product and offer.</text>
+  <text x="88" y="894" class="small">2. Pick your language and tone.</text>
+  <text x="88" y="914" class="small">3. Edit the posts, copy, and share.</text>
+  <text x="88" y="934" class="small">No account needed. Review before posting.</text>
+
+  <!-- Results -->
+  <text x="520" y="186" class="h2">Your posts</text>
+  <text x="626" y="186" class="muted">Edit freely, then copy</text>
+  <rect x="1238" y="166" width="154" height="30" rx="15" fill="#e6f6ec"/>
+  <text x="1315" y="186" text-anchor="middle" style="font-size:12.5px;font-weight:600;fill:#1e7b45">✓ Generated in 3.1s</text>
+
+  <!-- Card: Instagram English -->
+  <g filter="url(#sh)"><rect x="520" y="212" width="428" height="370" rx="14" class="card"/></g>
+  <text x="540" y="246" class="h3">Instagram · English</text>
+  <rect x="540" y="262" width="388" height="256" rx="10" class="area"/>
+  <text class="body"><tspan x="556" y="290">Weekend plans? Make them sweeter.</tspan><tspan x="556" y="314">Eggless chocolate truffle and pineapple</tspan><tspan x="556" y="338">cakes, baked fresh at home in Pune.</tspan><tspan x="556" y="370">₹650 per kg · 10% off when you order</tspan><tspan x="556" y="394">by Friday.</tspan><tspan x="556" y="426" fill="#2f6fb0">#SweetCrumbs #PuneBakers #EgglessCake</tspan><tspan x="556" y="450" fill="#2f6fb0">#HomeBaker #WeekendTreats</tspan></text>
+  <path d="M916 506 l6 -6 M910 506 l12 -12" stroke="#b9ada0" stroke-width="1.3"/>
+  <text x="540" y="552" class="small">198 characters</text>
+  <rect x="842" y="532" width="86" height="32" rx="8" fill="#fff3e8" stroke="#fbd5b5"/>
+  <text x="885" y="553" text-anchor="middle" class="copy">Copy</text>
+
+  <!-- Card: Instagram Marathi -->
+  <g filter="url(#sh)"><rect x="964" y="212" width="428" height="370" rx="14" class="card"/></g>
+  <text x="984" y="246" class="h3">Instagram · <tspan class="mr">मराठी</tspan> (Marathi)</text>
+  <rect x="984" y="262" width="388" height="256" rx="10" class="area"/>
+  <text class="body mr"><tspan x="1000" y="290">वीकेंड आणखी गोड करा!</tspan><tspan x="1000" y="314">घरी ताजे बनवलेले एगलेस चॉकलेट ट्रफल</tspan><tspan x="1000" y="338">आणि पायनॅपल केक, पुण्यात.</tspan><tspan x="1000" y="370">₹650 प्रति किलो · शुक्रवारपर्यंत ऑर्डर</tspan><tspan x="1000" y="394">केल्यास 10% सूट.</tspan><tspan x="1000" y="426" fill="#2f6fb0">#SweetCrumbs #पुणे #EgglessCake</tspan><tspan x="1000" y="450" fill="#2f6fb0">#HomeBaker</tspan></text>
+  <path d="M1360 506 l6 -6 M1354 506 l12 -12" stroke="#b9ada0" stroke-width="1.3"/>
+  <text x="984" y="552" class="small">Edited</text>
+  <rect x="1286" y="532" width="86" height="32" rx="8" fill="#e6f6ec" stroke="#b7e4c7"/>
+  <text x="1329" y="553" text-anchor="middle" style="font-size:13px;font-weight:600;fill:#1e7b45">Copied ✓</text>
+
+  <!-- Card: WhatsApp English -->
+  <g filter="url(#sh)"><rect x="520" y="598" width="428" height="370" rx="14" class="card"/></g>
+  <text x="540" y="632" class="h3">WhatsApp · English</text>
+  <rect x="540" y="648" width="388" height="256" rx="10" class="area"/>
+  <text class="body"><tspan x="556" y="676">Hi! This weekend, Sweet Crumbs by Priya</tspan><tspan x="556" y="700">is baking fresh eggless cakes:</tspan><tspan x="556" y="724">chocolate truffle and pineapple.</tspan><tspan x="556" y="756">₹650 per kg, and 10% off if you order</tspan><tspan x="556" y="780">by Friday.</tspan><tspan x="556" y="812">Reply "CAKE" to place your order.</tspan><tspan x="556" y="836">Thank you!</tspan></text>
+  <path d="M916 892 l6 -6 M910 892 l12 -12" stroke="#b9ada0" stroke-width="1.3"/>
+  <text x="540" y="938" class="small">214 characters</text>
+  <rect x="842" y="918" width="86" height="32" rx="8" fill="#fff3e8" stroke="#fbd5b5"/>
+  <text x="885" y="939" text-anchor="middle" class="copy">Copy</text>
+
+  <!-- Card: WhatsApp Marathi -->
+  <g filter="url(#sh)"><rect x="964" y="598" width="428" height="370" rx="14" class="card"/></g>
+  <text x="984" y="632" class="h3">WhatsApp · <tspan class="mr">मराठी</tspan> (Marathi)</text>
+  <rect x="984" y="648" width="388" height="256" rx="10" class="area"/>
+  <text class="body mr"><tspan x="1000" y="676">नमस्कार! या वीकेंडला Sweet Crumbs by</tspan><tspan x="1000" y="700">Priya घेऊन येत आहे ताजे एगलेस केक:</tspan><tspan x="1000" y="724">चॉकलेट ट्रफल आणि पायनॅपल.</tspan><tspan x="1000" y="756">₹650 प्रति किलो, शुक्रवारपर्यंत ऑर्डर</tspan><tspan x="1000" y="780">केल्यास 10% सूट.</tspan><tspan x="1000" y="812">ऑर्डरसाठी "CAKE" असा रिप्लाय करा.</tspan><tspan x="1000" y="836">धन्यवाद!</tspan></text>
+  <path d="M1360 892 l6 -6 M1354 892 l12 -12" stroke="#b9ada0" stroke-width="1.3"/>
+  <text x="984" y="938" class="small">Marathi</text>
+  <rect x="1286" y="918" width="86" height="32" rx="8" fill="#fff3e8" stroke="#fbd5b5"/>
+  <text x="1329" y="939" text-anchor="middle" class="copy">Copy</text>
+
+  <text x="720" y="1010" text-anchor="middle" class="small">Made with Gemini on Google Cloud · Review before posting · Mockup, illustrative content</text>
+</svg>

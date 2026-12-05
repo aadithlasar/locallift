@@ -1,0 +1,21 @@
+node_modules
+npm-debug.log*
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.DS_Store
+Dockerfile
+.dockerignore
+README.md
+PREP.md
+# Never ship Google credentials (ADC lives in ~/.config/gcloud, outside this folder)
+.config
+gcloud
+*credentials*.json
+*service-account*.json
+*-key.json
+test
+design
+DIA-FLOW.png

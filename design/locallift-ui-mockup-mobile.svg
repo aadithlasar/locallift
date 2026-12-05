@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900" role="img" aria-labelledby="t d">
+  <title id="t">LocalLift UI design mockup (mobile)</title>
+  <desc id="d">Visual mockup only, not a working app. Two phone screens: the business details form, and the results view with editable bilingual posts and copy buttons.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Kohinoor Devanagari", "Noto Sans Devanagari", sans-serif; fill: #1f2933; }
+      .mr { font-family: "Kohinoor Devanagari", "Noto Sans Devanagari", "Mangal", sans-serif; }
+      .h1 { font-size: 22px; font-weight: 700; }
+      .h2 { font-size: 15px; font-weight: 650; }
+      .h3 { font-size: 13px; font-weight: 650; }
+      .lbl { font-size: 11.5px; font-weight: 600; fill: #3e4954; }
+      .val { font-size: 13px; }
+      .small { font-size: 11px; fill: #5f6b7a; }
+      .body { font-size: 12.5px; }
+      .btn { font-size: 14px; font-weight: 650; fill: #fff; }
+      .copy { font-size: 12px; font-weight: 600; fill: #b0440f; }
+      .tag { font-size: 12px; font-weight: 700; fill: #8a5a00; letter-spacing: .04em; }
+      .cap { font-size: 14px; font-weight: 650; fill: #5f6b7a; }
+      .card { fill: #fff; stroke: #eadfd3; }
+      .field { fill: #fff; stroke: #dcd2c7; }
+      .area { fill: #fffdfa; stroke: #dcd2c7; }
+    </style>
+  </defs>
+  <rect width="900" height="900" fill="#f3ece4"/>
+  <rect x="0" y="0" width="900" height="36" fill="#fff1c2"/>
+  <text x="450" y="23" text-anchor="middle" class="tag">DESIGN MOCKUP (MOBILE) · NOT A WORKING APP · ILLUSTRATIVE CONTENT</text>
+
+  <!-- Phone 1: form -->
+  <text x="235" y="72" text-anchor="middle" class="cap">1 · Enter details</text>
+  <rect x="40" y="88" width="390" height="790" rx="36" fill="#1f2933"/>
+  <rect x="50" y="98" width="370" height="770" rx="28" fill="#fff8f1"/>
+  <rect x="195" y="106" width="80" height="20" rx="10" fill="#1f2933"/>
+  <text x="235" y="160" text-anchor="middle" class="h1">Local<tspan fill="#e8590c">Lift</tspan></text>
+  <text x="235" y="182" text-anchor="middle" class="small">Bilingual posts for your business</text>
+  <rect x="66" y="198" width="338" height="652" rx="14" class="card"/>
+  <text x="82" y="226" class="h2">Tell us about your business</text>
+  <text x="82" y="254" class="lbl">Business name <tspan fill="#c2410c">*</tspan></text>
+  <rect x="82" y="262" width="306" height="38" rx="9" class="field"/><text x="94" y="286" class="val">Sweet Crumbs by Priya</text>
+  <text x="82" y="322" class="lbl">Product or service <tspan fill="#c2410c">*</tspan></text>
+  <rect x="82" y="330" width="306" height="38" rx="9" class="field"/><text x="94" y="354" class="val">Homemade celebration cakes</text>
+  <text x="82" y="390" class="lbl">Description</text>
+  <rect x="82" y="398" width="306" height="78" rx="9" class="field"/>
+  <text class="val"><tspan x="94" y="420">Eggless chocolate truffle and</tspan><tspan x="94" y="438">pineapple cakes, baked fresh</tspan><tspan x="94" y="456">at home in Pune.</tspan></text>
+  <text x="82" y="498" class="lbl">Price</text>
+  <rect x="82" y="506" width="306" height="38" rx="9" class="field"/><text x="94" y="530" class="val">₹650 per kg</text>
+  <text x="82" y="566" class="lbl">Offer</text>
+  <rect x="82" y="574" width="306" height="38" rx="9" class="field"/><text x="94" y="598" class="val">10% off weekend orders by Friday</text>
+  <text x="82" y="634" class="lbl">Language</text>
+  <rect x="82" y="642" width="148" height="38" rx="9" class="field"/><text x="94" y="666" class="val">Marathi</text>
+  <path d="M208 658 l5 5 l5 -5" fill="none" stroke="#5f6b7a" stroke-width="1.6"/>
+  <text x="240" y="634" class="lbl">Tone</text>
+  <rect x="240" y="642" width="148" height="38" rx="9" class="field"/><text x="252" y="666" class="val">Friendly</text>
+  <path d="M366 658 l5 5 l5 -5" fill="none" stroke="#5f6b7a" stroke-width="1.6"/>
+  <rect x="82" y="704" width="306" height="46" rx="10" fill="#e8590c"/>
+  <text x="235" y="733" text-anchor="middle" class="btn">Generate copy</text>
+  <rect x="82" y="760" width="306" height="40" rx="10" fill="none" stroke="#dcd2c7"/>
+  <text x="235" y="785" text-anchor="middle" style="font-size:13px;font-weight:600">Fill bakery demo</text>
+  <text x="235" y="830" text-anchor="middle" class="small">Review before posting</text>
+
+  <!-- Phone 2: results -->
+  <text x="665" y="72" text-anchor="middle" class="cap">2 · Edit and copy</text>
+  <rect x="470" y="88" width="390" height="790" rx="36" fill="#1f2933"/>
+  <rect x="480" y="98" width="370" height="770" rx="28" fill="#fff8f1"/>
+  <rect x="625" y="106" width="80" height="20" rx="10" fill="#1f2933"/>
+  <text x="496" y="160" class="h2">Your posts</text>
+  <text x="834" y="160" text-anchor="end" class="small">Edit freely, then copy</text>
+  <!-- tabs -->
+  <rect x="496" y="174" width="338" height="36" rx="18" fill="#f1e6da"/>
+  <rect x="500" y="178" width="165" height="28" rx="14" fill="#fff"/>
+  <text x="582" y="197" text-anchor="middle" style="font-size:12.5px;font-weight:650">Instagram</text>
+  <text x="749" y="197" text-anchor="middle" style="font-size:12.5px;font-weight:600;fill:#5f6b7a">WhatsApp</text>
+
+  <rect x="496" y="224" width="338" height="290" rx="14" class="card"/>
+  <text x="512" y="250" class="h3">English</text>
+  <rect x="512" y="262" width="306" height="196" rx="9" class="area"/>
+  <text class="body"><tspan x="524" y="286">Weekend plans? Make them sweeter.</tspan><tspan x="524" y="306">Eggless chocolate truffle and</tspan><tspan x="524" y="326">pineapple cakes, baked fresh at</tspan><tspan x="524" y="346">home in Pune.</tspan><tspan x="524" y="372">₹650 per kg · 10% off when you</tspan><tspan x="524" y="392">order by Friday.</tspan><tspan x="524" y="418" fill="#2f6fb0">#SweetCrumbs #PuneBakers</tspan><tspan x="524" y="438" fill="#2f6fb0">#EgglessCake</tspan></text>
+  <rect x="740" y="470" width="78" height="30" rx="8" fill="#fff3e8" stroke="#fbd5b5"/>
+  <text x="779" y="490" text-anchor="middle" class="copy">Copy</text>
+
+  <rect x="496" y="528" width="338" height="290" rx="14" class="card"/>
+  <text x="512" y="554" class="h3"><tspan class="mr">मराठी</tspan> (Marathi)</text>
+  <rect x="512" y="566" width="306" height="196" rx="9" class="area"/>
+  <text class="body mr"><tspan x="524" y="590">वीकेंड आणखी गोड करा!</tspan><tspan x="524" y="610">घरी ताजे बनवलेले एगलेस</tspan><tspan x="524" y="630">चॉकलेट ट्रफल आणि पायनॅपल</tspan><tspan x="524" y="650">केक, पुण्यात.</tspan><tspan x="524" y="676">₹650 प्रति किलो · शुक्रवारपर्यंत</tspan><tspan x="524" y="696">ऑर्डर केल्यास 10% सूट.</tspan><tspan x="524" y="722" fill="#2f6fb0">#SweetCrumbs #पुणे</tspan><tspan x="524" y="742" fill="#2f6fb0">#EgglessCake</tspan></text>
+  <rect x="740" y="774" width="78" height="30" rx="8" fill="#e6f6ec" stroke="#b7e4c7"/>
+  <text x="779" y="794" text-anchor="middle" style="font-size:12px;font-weight:600;fill:#1e7b45">Copied ✓</text>
+  <text x="665" y="846" text-anchor="middle" class="small">Swipe to WhatsApp for two more posts</text>
+</svg>
