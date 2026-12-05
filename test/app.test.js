@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp, validateInput, buildPrompt, parseResult, nearestFestival, weekDays } from '../src/app.js';
+import { createApp, validateInput, buildPrompt, parseResult, nearestFestival, weekDays, fallbackHashtags } from '../src/app.js';
 
 // 5 Dec 2026, 10:00 IST
 const NOW = new Date('2026-12-05T04:30:00Z');
@@ -8,7 +8,7 @@ const NOW = new Date('2026-12-05T04:30:00Z');
 const GOOD = {
   instagram: { english: 'Weekend cakes! 🎂', regional: 'वीकेंड केक! 🎂' },
   whatsapp: { english: 'Order by Friday for 10% off.', regional: 'शुक्रवारपर्यंत ऑर्डर करा, 10% सूट.' },
-  hashtags: ['#PuneBakers', 'EgglessCake', '#Pune Bakers', '#PuneBakers', '#<script>'],
+  hashtags: ['#PuneBakers', 'EgglessCake', '#Pune Bakers', '#punebakers', '#<script>', '#HomeBaker', '#WeekendTreats'],
   bestTime: { instagram: '7-9 PM', whatsapp: '11 AM-1 PM' },
   weekPlan: Array.from({ length: 7 }, (_, i) => ({ title: `T${i}`, idea: `Idea ${i}`, channel: i % 2 ? 'WhatsApp' : 'Instagram' })),
 };
@@ -64,7 +64,7 @@ test('one Gemini call returns posts, hashtags, best time and a dated week plan',
   assert.equal(body.festival, 'Christmas');
   assert.deepEqual(body.instagram, GOOD.instagram);
   assert.deepEqual(body.whatsapp, GOOD.whatsapp);
-  assert.deepEqual(body.hashtags, ['#PuneBakers', '#EgglessCake', '#script']);
+  assert.deepEqual(body.hashtags, ['#PuneBakers', '#EgglessCake', '#script', '#HomeBaker', '#WeekendTreats']);
   assert.deepEqual(body.bestTime, GOOD.bestTime);
   assert.equal(body.weekPlan.length, 7);
   assert.deepEqual(body.weekPlan[0], { day: 'Sat, 5 Dec', title: 'T0', idea: 'Idea 0', channel: 'Instagram' });
@@ -74,6 +74,8 @@ test('one Gemini call returns posts, hashtags, best time and a dated week plan',
   assert.equal(req.model, 'test-model');
   assert.equal(req.config.responseMimeType, 'application/json');
   assert.deepEqual(req.config.responseJsonSchema.required, ['instagram', 'whatsapp', 'hashtags', 'bestTime', 'weekPlan']);
+  assert.equal(req.config.responseJsonSchema.properties.hashtags.minItems, 8);
+  assert.ok(req.contents.includes('hashtags: REQUIRED'));
   for (const s of ['Sweet Crumbs', 'Hindi', 'Festive', '10% off this weekend', 'Christmas', 'Sat, 5 Dec']) assert.ok(req.contents.includes(s), s);
 });
 
@@ -132,7 +134,7 @@ test('retries a failed Gemini call once', async () => {
 
 test('keeps the posts when optional extras are missing or malformed', () => {
   const out = parseResult(JSON.stringify({ instagram: GOOD.instagram, whatsapp: GOOD.whatsapp, hashtags: 'x', weekPlan: [null, { title: 1 }] }), NOW);
-  assert.deepEqual(out.hashtags, []);
+  assert.deepEqual(out.hashtags, fallbackHashtags({}));
   assert.deepEqual(out.weekPlan, []);
   assert.deepEqual(out.bestTime, { instagram: '', whatsapp: '' });
   assert.throws(() => parseResult('nope'), /invalid JSON/);
@@ -169,4 +171,19 @@ test('serves the UI with security headers, health check and options', async () =
   assert.deepEqual(options.tones, ['Friendly', 'Festive', 'Premium', 'Fun']);
   assert.equal(options.festival.name, 'Christmas');
   assert.equal((await fetch(base + '/api/nope')).status, 404);
+});
+
+test('never returns empty hashtags: tops up from business, product, city and festival', async () => {
+  reply = JSON.stringify({ ...GOOD, hashtags: [] });
+  const res = await post({ ...bakery, description: 'Eggless cakes baked at home in Pune' });
+  assert.equal(res.status, 200);
+  const { hashtags } = await res.json();
+  assert.ok(hashtags.length >= 8, hashtags.join(' '));
+  for (const t of ['#SweetCrumbs', '#Pune', '#PuneCelebrationCakes', '#Christmas', '#ShopLocal']) assert.ok(hashtags.includes(t), t);
+  assert.ok(hashtags.every((t) => /^#[\p{L}\p{M}\p{N}_]+$/u.test(t)));
+  assert.equal(new Set(hashtags.map((t) => t.toLowerCase())).size, hashtags.length);
+
+  const few = parseResult(JSON.stringify({ ...GOOD, hashtags: ['#Cakes', '#cakes'] }), NOW, { businessName: 'Sweet Crumbs', product: 'Cakes' });
+  assert.equal(few.hashtags[0], '#Cakes');
+  assert.ok(few.hashtags.length >= 5 && few.hashtags.length <= 15);
 });

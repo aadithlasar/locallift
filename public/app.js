@@ -270,26 +270,23 @@
     const pair = el('div', { class: 'pair' }, postCard(state.tab, 'english', 0), postCard(state.tab, 'regional', 120));
     panel.append(pair);
     if (state.tab === 'instagram' && r.hashtags.length) {
+      const areas = () => [...pair.querySelectorAll('textarea')];
+      const addTags = (tags) =>
+        areas().forEach((ta) => {
+          const missing = tags.filter((t) => !ta.value.includes(t));
+          if (!missing.length) return;
+          const v = ta.value.replace(/\s+$/, '');
+          ta.value = v + (/#\S+$/.test(v) ? ' ' : '\n\n') + missing.join(' ');
+          ta.dispatchEvent(new Event('input'));
+        });
+      const chips = r.hashtags.map((tag) =>
+        el('button', { type: 'button', class: 'chip small', 'aria-pressed': String(areas()[0].value.includes(tag)), onclick: () => { addTags([tag]); sync(); } }, tag)
+      );
+      const sync = () => chips.forEach((c) => c.setAttribute('aria-pressed', String(areas()[0].value.includes(c.textContent))));
+      const addAll = el('button', { type: 'button', class: 'btn small primary', onclick: () => { addTags(r.hashtags); sync(); toast('Hashtags added to both captions'); } }, `＃ Add all ${r.hashtags.length} hashtags`);
       panel.append(
-        el('p', { class: 'tags-title' }, 'Tap a hashtag to add it to both captions'),
-        el('div', { class: 'chips' }, ...r.hashtags.map((tag) => {
-          const used = () => pair.querySelectorAll('textarea')[0].value.includes(tag);
-          const b = el('button', {
-            type: 'button',
-            class: 'chip small',
-            'aria-pressed': String(used()),
-            onclick: () => {
-              pair.querySelectorAll('textarea').forEach((ta) => {
-                if (ta.value.includes(tag)) return;
-                const v = ta.value.replace(/\s+$/, '');
-                ta.value = v + (/#\S+$/.test(v) ? ' ' : '\n\n') + tag;
-                ta.dispatchEvent(new Event('input'));
-              });
-              b.setAttribute('aria-pressed', 'true');
-            },
-          }, tag);
-          return b;
-        }))
+        el('div', { class: 'tags-head' }, el('p', { class: 'tags-title' }, 'Hashtags: tap one, or add them all to both captions'), addAll),
+        el('div', { class: 'chips' }, ...chips)
       );
     }
   }

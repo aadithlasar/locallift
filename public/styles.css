@@ -138,3 +138,6 @@ footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 1.5
 .field-count { float: right; font-weight: 400; color: var(--muted); font-size: .78rem; }
 .ai-note { color: var(--muted); font-size: .8rem; margin: 1rem 0 0; }
 [tabindex="-1"]:focus { outline: none; }
+
+.tags-head { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; margin: 1rem 0 .5rem; }
+.tags-head .tags-title { margin: 0; }

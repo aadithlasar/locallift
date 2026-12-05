@@ -109,7 +109,7 @@ export function buildPrompt(input, now = new Date()) {
     '- instagram: a catchy caption of 3-5 short lines separated by newline characters, with 2-4 relevant emojis and NO hashtags.',
     '- whatsapp: a short, personal broadcast message of 4-6 short lines separated by newline characters (a greeting line, emoji bullet lines for product, price and offer, then a clear call to action to reply or order).',
     `  Give both in English and in natural, conversational ${input.language} in its native script (adapt, do not translate word for word; keep the business name, prices and numbers as given).`,
-    '- hashtags: 6-8 relevant hashtags (each starting with #, no spaces), mixing product, local area and occasion.',
+    `- hashtags: REQUIRED, never empty: 10-12 relevant Instagram hashtags, each starting with # and with no spaces. Mix the business name, the product, the local city or area${input.festival ? `, ${input.festival}` : ''} and broad discovery tags (e.g. #ShopLocal). Use English/Latin letters.`,
     '- bestTime: the best time to post on Instagram and to send on WhatsApp for this kind of business in India, each a short phrase like "7-9 PM".',
     `- weekPlan: exactly 7 entries, one per day in order (${days.join(', ')}). Each has a short title (2-5 words), a one-sentence post idea in English, and channel "Instagram" or "WhatsApp". Build up to the offer${input.festival ? ` and ${input.festival}` : ''}.`,
   ]
@@ -128,7 +128,7 @@ export const RESPONSE_SCHEMA = {
   properties: {
     instagram: pair,
     whatsapp: pair,
-    hashtags: { type: 'array', items: { type: 'string' } },
+    hashtags: { type: 'array', items: { type: 'string' }, minItems: 8, maxItems: 15 },
     bestTime: {
       type: 'object',
       properties: { instagram: { type: 'string' }, whatsapp: { type: 'string' } },
@@ -150,9 +150,64 @@ export const RESPONSE_SCHEMA = {
   required: ['instagram', 'whatsapp', 'hashtags', 'bestTime', 'weekPlan'],
 };
 
+export const MAX_HASHTAGS = 15;
+const MIN_HASHTAGS = 5;
+const CITIES = ['Pune', 'Mumbai', 'Delhi', 'Bengaluru', 'Bangalore', 'Hyderabad', 'Chennai', 'Kolkata', 'Ahmedabad', 'Surat', 'Jaipur', 'Lucknow', 'Nagpur', 'Nashik', 'Indore', 'Kochi', 'Mysuru', 'Thane', 'Kolhapur', 'Aurangabad'];
+
+const toTag = (t) => '#' + String(t).replace(/^#+/, '').replace(/[^\p{L}\p{M}\p{N}_]/gu, '');
+const pascal = (text) =>
+  String(text || '')
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
+    .filter(Boolean)
+    .map((w) => w[0].toUpperCase() + w.slice(1))
+    .join('');
+
+export function normalizeHashtags(tags) {
+  const seen = new Set();
+  const out = [];
+  for (const t of Array.isArray(tags) ? tags : []) {
+    if (typeof t !== 'string') continue;
+    const tag = toTag(t);
+    const key = tag.toLowerCase();
+    if (tag.length < 3 || tag.length > 40 || seen.has(key)) continue;
+    seen.add(key);
+    out.push(tag);
+  }
+  return out.slice(0, MAX_HASHTAGS);
+}
+
+export function findCity(input = {}) {
+  const text = [input.businessName, input.product, input.description, input.offer].join(' ');
+  return CITIES.find((c) => new RegExp(`\\b${c}\\b`, 'i').test(text)) || '';
+}
+
+// Deterministic top-up so Instagram posts never go out without hashtags.
+export function fallbackHashtags(input = {}) {
+  const city = findCity(input);
+  const product = pascal(input.product);
+  const festival = pascal(input.festival);
+  return normalizeHashtags([
+    pascal(input.businessName),
+    product,
+    city && `${city}${product}`,
+    city,
+    city && `${city}SmallBusiness`,
+    festival,
+    festival && product && `${festival}${product}`,
+    'ShopLocal',
+    'SupportLocal',
+    'SmallBusinessIndia',
+  ].filter(Boolean));
+}
+
+export function withFallbackHashtags(tags, input = {}) {
+  if (tags.length >= MIN_HASHTAGS) return tags;
+  return normalizeHashtags([...tags, ...fallbackHashtags(input)]);
+}
+
 const clip = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
-export function parseResult(text, now = new Date()) {
+export function parseResult(text, now = new Date(), input = {}) {
   let data;
   try {
     data = JSON.parse(text);
@@ -169,15 +224,7 @@ export function parseResult(text, now = new Date()) {
     }
   }
   // Extras are best effort: a weak answer here should not throw away good posts.
-  const tags = Array.isArray(data.hashtags) ? data.hashtags : [];
-  out.hashtags = [
-    ...new Set(
-      tags
-        .filter((t) => typeof t === 'string')
-        .map((t) => '#' + t.replace(/^#+/, '').replace(/[^\p{L}\p{M}\p{N}_]/gu, ''))
-        .filter((t) => t.length > 1 && t.length <= 40)
-    ),
-  ].slice(0, 8);
+  out.hashtags = withFallbackHashtags(normalizeHashtags(data.hashtags), input);
   out.bestTime = { instagram: clip(data.bestTime?.instagram, 40), whatsapp: clip(data.bestTime?.whatsapp, 40) };
   const days = weekDays(now);
   const plan = Array.isArray(data.weekPlan) ? data.weekPlan : [];
@@ -254,7 +301,7 @@ export function createApp({ ai, model, now = () => new Date(), rate = { max: 15,
         await new Promise((r) => setTimeout(r, retryDelayMs));
         response = await ai.models.generateContent(request);
       }
-      const result = parseResult(response.text ?? '', now());
+      const result = parseResult(response.text ?? '', now(), input);
       console.log(`Generated ${input.language} posts in ${Date.now() - started}ms`);
       res.json({ language: input.language, languageNative: LANGUAGES[input.language], festival: input.festival, ...result });
     } catch (err) {
