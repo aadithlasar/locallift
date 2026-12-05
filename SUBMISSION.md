@@ -19,7 +19,7 @@ The owner enters a business name, product, price and offer, then picks a languag
 
 Every result is editable and can be copied or shared through WhatsApp.
 
-The repository also includes two new tools, which go live on the next deployment:
+Two more tools are also live:
 
 - **Order QR:** a WhatsApp order link and QR code for the owner's number. Customers press send themselves.
 - **Review reply:** Gemini drafts an editable reply to a pasted Google review. LocalLift doesn't connect to Google accounts; the owner posts it.

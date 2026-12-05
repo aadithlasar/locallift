@@ -17,7 +17,6 @@ Built with Node.js 24 + Express, Gemini on Vertex AI (Application Default Creden
   - **Week plan:** 7 dated post ideas you can swipe through.
 - **📲 Order QR:** enter your WhatsApp number with its country code and an optional opening message. LocalLift builds a `wa.me` order link and a QR code, generated on the server with the `qrcode` package so no third-party QR service is used. You can then copy the link, download the QR as SVG, or test it. Nothing is ever sent automatically: WhatsApp just opens the chat with the message ready.
 - **⭐ Review reply:** paste a Google review, with an optional reviewer name and star rating, and choose the reply language ("Same as review", English or a regional language) and tone (Warm or Professional). Gemini drafts an editable reply with a sentiment badge, ready to copy. LocalLift isn't connected to any Google account and never posts the reply; the owner pastes it into Google Business Profile.
-- *Order QR* and *Review reply* are in the repository but not yet on the live URL above; they go live with the next Cloud Run deploy.
 - Loading progress with skeleton cards, friendly error and retry states, and a sticky Regenerate bar. It works on mobile and respects `prefers-reduced-motion`.
 - Safety:
   - Inputs are validated and length-limited (10 KB body limit), and language, tone and festival must come from fixed lists.
