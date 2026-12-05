@@ -17,6 +17,7 @@ Built with Node.js 24 + Express, Gemini on Vertex AI (Application Default Creden
   - **Week plan:** 7 dated post ideas you can swipe through.
 - **📲 Order QR:** enter your WhatsApp number with its country code and an optional opening message. LocalLift builds a `wa.me` order link and a QR code, generated on the server with the `qrcode` package so no third-party QR service is used. You can then copy the link, download the QR as SVG, or test it. Nothing is ever sent automatically: WhatsApp just opens the chat with the message ready.
 - **⭐ Review reply:** paste a Google review, with an optional reviewer name and star rating, and choose the reply language ("Same as review", English or a regional language) and tone (Warm or Professional). Gemini drafts an editable reply with a sentiment badge, ready to copy. LocalLift isn't connected to any Google account and never posts the reply; the owner pastes it into Google Business Profile.
+- *Order QR* and *Review reply* are in the repository but not yet on the live URL above; they go live with the next Cloud Run deploy.
 - Loading progress with skeleton cards, friendly error and retry states, and a sticky Regenerate bar. It works on mobile and respects `prefers-reduced-motion`.
 - Safety:
   - Inputs are validated and length-limited (10 KB body limit), and language, tone and festival must come from fixed lists.
@@ -32,7 +33,7 @@ Node 24 is installed side by side in `~/.local/opt/node-24` (the laptop's defaul
 cd ~/Documents/GDG-Hackathon
 export PATH="$HOME/.local/opt/node-24/bin:$PATH"   # node -v → v24.x
 npm install
-cp .env.example .env      # set GOOGLE_CLOUD_PROJECT=gdg-hackathon-516718, GOOGLE_CLOUD_LOCATION=global
+cp .env.example .env      # set GOOGLE_CLOUD_PROJECT=fluted-cogency-516107-e8, GOOGLE_CLOUD_LOCATION=global
 gcloud auth application-default login                # once; no API key needed
 npm start                 # or: npm run dev (restarts on changes)
 ```
@@ -77,16 +78,16 @@ There is no API key; the organisation's policy disallows them. Gemini runs on Ve
 
 ```sh
 docker build -t locallift .
-docker run --rm -p 8080:8080 -e GOOGLE_CLOUD_PROJECT=gdg-hackathon-516718 -e GOOGLE_CLOUD_LOCATION=global locallift
+docker run --rm -p 8080:8080 -e GOOGLE_CLOUD_PROJECT=fluted-cogency-516107-e8 -e GOOGLE_CLOUD_LOCATION=global locallift
 # Serves the UI. Real Gemini calls need credentials, so test those on Cloud Run.
 ```
 
 Deploy (run from your own Terminal):
 
 ```sh
-gcloud run deploy locallift --source . --region asia-south1 --allow-unauthenticated \
-  --service-account locallift-run@gdg-hackathon-516718.iam.gserviceaccount.com \
-  --set-env-vars GOOGLE_CLOUD_PROJECT=gdg-hackathon-516718,GOOGLE_CLOUD_LOCATION=global
+gcloud run deploy locallift --source . --region asia-south1 --project fluted-cogency-516107-e8 --allow-unauthenticated \
+  --service-account locallift-run@fluted-cogency-516107-e8.iam.gserviceaccount.com \
+  --set-env-vars GOOGLE_CLOUD_PROJECT=fluted-cogency-516107-e8,GOOGLE_CLOUD_LOCATION=global
 ```
 
 The remaining manual steps are listed in [PREP.md](PREP.md). The UI design references are in `design/`.

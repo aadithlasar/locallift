@@ -5,24 +5,29 @@
 
 ## Problem
 
-Home bakers, kirana stores, salons and tailors sell mostly through Instagram and WhatsApp, but few have the time or budget to write good promotions in both English and their customers' language.
+Home bakers, kirana stores, salons and tailors sell mostly through Instagram and WhatsApp, but few have time or budget to write good promotions in English and their customers' language.
 
 ## Solution
 
-LocalLift turns a short description of an offer into ready-to-post marketing. The owner enters a business name, product, price and offer, then chooses a language and a tone. LocalLift returns:
+The owner enters a business name, product, price and offer, then picks a language and tone. LocalLift returns:
 
 - an Instagram caption and a WhatsApp message, each in English and the chosen regional language (Marathi, Hindi, Gujarati, Kannada, Tamil, Telugu or Bengali);
-- relevant local hashtags, added with one tap;
-- the best time to post on each channel;
-- a 7-day post plan that builds up to the offer;
-- an optional festival touch, such as Christmas, based on the date.
+- local hashtags, added with one tap;
+- the best time to post;
+- a 7-day post plan;
+- an optional festival touch, such as Christmas.
 
-Every result is editable and can be copied, shared, or sent directly through WhatsApp. There are no accounts or setup.
+Every result is editable and can be copied or shared through WhatsApp.
+
+The repository also includes two new tools, which go live on the next deployment:
+
+- **Order QR:** a WhatsApp order link and QR code for the owner's number. Customers press send themselves.
+- **Review reply:** Gemini drafts an editable reply to a pasted Google review. LocalLift doesn't connect to Google accounts; the owner posts it.
 
 ## How it is built
 
-A mobile-first web page calls a Node.js/Express service on Google Cloud Run. The service makes one request to Gemini 3.8 Flash on Vertex AI with a strict JSON schema, using a dedicated service account and no API keys. Inputs are validated and rate-limited, and internal errors are never shown to users.
+A mobile-first page calls a Node.js/Express service on Google Cloud Run. It calls Gemini 3.8 Flash on Vertex AI with a strict JSON schema, using a service account and no API keys. Inputs are validated and rate-limited.
 
 ## Impact
 
-LocalLift gives any small shop professional, bilingual marketing, helping local businesses reach more customers.
+Professional, bilingual marketing for every small shop.
