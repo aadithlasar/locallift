@@ -5,11 +5,11 @@
 
 ## Problem
 
-India's home bakers, kirana stores, salons and tailors sell mostly through Instagram and WhatsApp. Few of them have the time, confidence or budget to write good promotions, especially in both English and their customers' own language. Posts end up rushed, inconsistent or never sent.
+Home bakers, kirana stores, salons and tailors sell mostly through Instagram and WhatsApp, but few have the time or budget to write good promotions in both English and their customers' language.
 
 ## Solution
 
-LocalLift turns a short description of an offer into ready-to-post marketing in about 15 seconds. The owner enters a business name, product, price and offer, then chooses a language and a tone. LocalLift returns:
+LocalLift turns a short description of an offer into ready-to-post marketing. The owner enters a business name, product, price and offer, then chooses a language and a tone. LocalLift returns:
 
 - an Instagram caption and a WhatsApp message, each in English and the chosen regional language (Marathi, Hindi, Gujarati, Kannada, Tamil, Telugu or Bengali);
 - relevant local hashtags, added with one tap;
@@ -25,4 +25,4 @@ A mobile-first web page calls a Node.js/Express service on Google Cloud Run. The
 
 ## Impact
 
-LocalLift gives any small shop professional, bilingual marketing in seconds, helping local businesses reach more customers.
+LocalLift gives any small shop professional, bilingual marketing, helping local businesses reach more customers.

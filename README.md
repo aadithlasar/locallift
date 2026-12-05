@@ -3,7 +3,7 @@
 **Live app:** https://locallift-989990732588.asia-south1.run.app  
 **Repository:** https://github.com/aadithlasar/locallift
 
-LocalLift turns a small shop's offer into ready-to-post marketing copy in about 15 seconds. It writes an **Instagram caption** and a **WhatsApp message**, each in **English and an Indian language** (Marathi by default, plus Hindi, Gujarati, Kannada, Tamil, Telugu and Bengali). It also suggests hashtags, the best time to post, and a 7-day post plan.
+LocalLift turns a small shop's offer into ready-to-post marketing copy. It writes an **Instagram caption** and a **WhatsApp message**, each in **English and an Indian language** (Marathi by default, plus Hindi, Gujarati, Kannada, Tamil, Telugu and Bengali). It also suggests hashtags, the best time to post, and a 7-day post plan.
 
 Built with Node.js 24 + Express, Gemini on Vertex AI (Application Default Credentials, no API key) and Google Cloud Run.
 
