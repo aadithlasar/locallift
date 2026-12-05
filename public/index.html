@@ -8,21 +8,26 @@
   <title>LocalLift: posts for your local business</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="/styles.css">
+  <script src="/i18n.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
   <header>
     <h1 class="logo">Local<span>Lift</span></h1>
-    <p>Ready-to-post Instagram captions and WhatsApp messages for your shop, in English and your language.</p>
-    <div class="modes" role="group" aria-label="Choose a tool">
-      <button type="button" class="mode" data-mode="posts" aria-pressed="true">✍️ Posts</button>
-      <button type="button" class="mode" data-mode="order" aria-pressed="false">📲 Order QR</button>
-      <button type="button" class="mode" data-mode="review" aria-pressed="false">⭐ Review reply</button>
+    <p data-i18n="tagline">Ready-to-post Instagram captions and WhatsApp messages for your shop, in English and your language.</p>
+    <div class="pagelang">
+      <label for="ui-lang"><span aria-hidden="true">🌐 </span><span data-i18n="pageLang">Page language</span></label>
+      <select id="ui-lang"><option value="English">English</option></select>
     </div>
-    <ol class="steps" aria-label="Progress">
-      <li id="s1" class="active">1 · Your offer</li>
-      <li id="s2">2 · Create</li>
-      <li id="s3">3 · Copy &amp; share</li>
+    <div class="modes" role="group" aria-label="Choose a tool" data-i18n-aria="toolsGroup">
+      <button type="button" class="mode" data-mode="posts" aria-pressed="true" data-i18n="modePosts" data-i18n-pre="✍️ ">✍️ Posts</button>
+      <button type="button" class="mode" data-mode="order" aria-pressed="false" data-i18n="modeOrder" data-i18n-pre="📲 ">📲 Order QR</button>
+      <button type="button" class="mode" data-mode="review" aria-pressed="false" data-i18n="modeReview" data-i18n-pre="⭐ ">⭐ Review reply</button>
+    </div>
+    <ol class="steps" aria-label="Progress" data-i18n-aria="progress">
+      <li id="s1" class="active" data-i18n="step1">1 · Your offer</li>
+      <li id="s2" data-i18n="step2">2 · Create</li>
+      <li id="s3" data-i18n="step3">3 · Copy &amp; share</li>
     </ol>
   </header>
 
@@ -31,61 +36,61 @@
     <section id="view-form" class="view" aria-labelledby="form-title">
       <form id="form" class="card" novalidate>
         <div class="actions-row">
-          <h2 id="form-title" class="flush">Tell us about your offer</h2>
-          <button type="button" class="btn ghost small" id="example">🎂 Try example</button>
+          <h2 id="form-title" class="flush" data-i18n="formTitle">Tell us about your offer</h2>
+          <button type="button" class="btn ghost small" id="example" data-i18n="tryExample" data-i18n-pre="🎂 ">🎂 Try example</button>
         </div>
         <p id="form-error" class="error" role="alert" hidden></p>
 
         <div class="row two">
           <div class="field">
-            <label for="businessName">Business name</label>
-            <input type="text" id="businessName" name="businessName" maxlength="80" required placeholder="e.g. Sweet Crumbs by Priya" autocomplete="organization">
+            <label for="businessName" data-i18n="businessName">Business name</label>
+            <input type="text" id="businessName" name="businessName" maxlength="80" required placeholder="e.g. Sweet Crumbs by Priya" autocomplete="organization" data-i18n-ph="phBusiness">
           </div>
           <div class="field">
-            <label for="product">Product or service</label>
-            <input type="text" id="product" name="product" maxlength="120" required placeholder="e.g. Homemade celebration cakes">
+            <label for="product" data-i18n="product">Product or service</label>
+            <input type="text" id="product" name="product" maxlength="120" required placeholder="e.g. Homemade celebration cakes" data-i18n-ph="phProduct">
           </div>
         </div>
         <div class="field">
-          <label for="description">Description <span class="hint">(optional)</span><span class="field-count" data-for="description"></span></label>
-          <textarea id="description" name="description" rows="3" maxlength="600" placeholder="e.g. Eggless chocolate truffle and pineapple cakes, baked fresh at home in Pune."></textarea>
+          <label for="description"><span data-i18n="description">Description</span> <span class="hint" data-i18n="optional" data-i18n-pre="(" data-i18n-post=")">(optional)</span><span class="field-count" data-for="description"></span></label>
+          <textarea id="description" name="description" rows="3" maxlength="600" placeholder="e.g. Eggless cakes, baked fresh at home in Pune." data-i18n-ph="phDescription"></textarea>
         </div>
         <div class="row two">
           <div class="field">
-            <label for="price">Price <span class="hint">(optional)</span></label>
-            <input type="text" id="price" name="price" maxlength="40" placeholder="e.g. ₹650 per kg">
+            <label for="price"><span data-i18n="price">Price</span> <span class="hint" data-i18n="optional" data-i18n-pre="(" data-i18n-post=")">(optional)</span></label>
+            <input type="text" id="price" name="price" maxlength="40" placeholder="e.g. ₹650 per kg" data-i18n-ph="phPrice">
           </div>
           <div class="field">
-            <label for="offer">Offer <span class="hint">(optional)</span></label>
-            <input type="text" id="offer" name="offer" maxlength="200" placeholder="e.g. 10% off weekend orders placed by Friday">
+            <label for="offer"><span data-i18n="offer">Offer</span> <span class="hint" data-i18n="optional" data-i18n-pre="(" data-i18n-post=")">(optional)</span></label>
+            <input type="text" id="offer" name="offer" maxlength="200" placeholder="e.g. 10% off weekend orders" data-i18n-ph="phOffer">
           </div>
         </div>
 
         <div class="field">
-          <span class="label" id="lang-label">Regional language</span>
+          <span class="label" id="lang-label" data-i18n="langLabel">Regional language</span>
           <div class="chips" role="group" aria-labelledby="lang-label" id="langs"></div>
         </div>
         <div class="field">
-          <span class="label" id="tone-label">Tone</span>
+          <span class="label" id="tone-label" data-i18n="tone">Tone</span>
           <div class="chips" role="group" aria-labelledby="tone-label" id="tones"></div>
         </div>
         <div class="field" id="festival-field" hidden>
-          <span class="label" id="fest-label">Festival touch <span class="hint">: suggested from today's date, tap to turn off</span></span>
+          <span class="label" id="fest-label"><span data-i18n="festLabel">Festival touch</span> <span class="hint" data-i18n="festHint" data-i18n-pre=": ">: suggested from today's date, tap to turn off</span></span>
           <div class="chips" role="group" aria-labelledby="fest-label">
             <button type="button" class="chip festival" id="festival" aria-pressed="true"></button>
           </div>
         </div>
 
-        <button type="submit" class="btn primary big" id="create">✨ Create my posts</button>
+        <button type="submit" class="btn primary big" id="create" data-i18n="create" data-i18n-pre="✨ ">✨ Create my posts</button>
       </form>
     </section>
 
     <!-- STEP 2 -->
     <section id="view-gen" class="view card" hidden aria-live="polite" aria-busy="true">
-      <h2 class="center">Creating your posts…</h2>
-      <div class="progress" id="progress" role="progressbar" aria-label="Creating posts" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="bar"></span></div>
+      <h2 class="center" data-i18n="creating">Creating your posts…</h2>
+      <div class="progress" id="progress" role="progressbar" aria-label="Creating posts" data-i18n-aria="creating" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="bar"></span></div>
       <p class="gen-hint" id="gen-hint">Reading your offer…</p>
-      <p class="gen-note">This usually takes 10–20 seconds.</p>
+      <p class="gen-note" data-i18n="genNote">This usually takes 10–20 seconds.</p>
       <div class="skeletons" aria-hidden="true">
         <div class="card"><div class="sk title"></div><div class="sk w90"></div><div class="sk w80"></div><div class="sk w60"></div><div class="sk w80"></div></div>
         <div class="card"><div class="sk title"></div><div class="sk w80"></div><div class="sk w90"></div><div class="sk w60"></div><div class="sk w80"></div></div>
@@ -94,70 +99,70 @@
 
     <!-- Error -->
     <section id="view-error" class="view card error-card" hidden>
-      <h2>Hmm, that didn't work</h2>
+      <h2 data-i18n="errTitle">Hmm, that didn't work</h2>
       <p class="error" id="error-text" role="alert"></p>
       <div class="btns">
-        <button type="button" class="btn ghost" id="error-edit">← Edit details</button>
-        <button type="button" class="btn primary" id="error-retry">Try again</button>
+        <button type="button" class="btn ghost" id="error-edit" data-i18n="editDetails" data-i18n-pre="← ">← Edit details</button>
+        <button type="button" class="btn primary" id="error-retry" data-i18n="tryAgain">Try again</button>
       </div>
     </section>
 
     <!-- STEP 3 -->
     <section id="view-results" class="view" hidden aria-labelledby="results-title">
       <div class="actions-row">
-        <h2 id="results-title" class="flush" tabindex="-1">Your posts are ready 🎉</h2>
-        <button type="button" class="btn ghost small" id="edit">← Edit details</button>
+        <h2 id="results-title" class="flush" tabindex="-1" data-i18n="ready" data-i18n-post=" 🎉">Your posts are ready 🎉</h2>
+        <button type="button" class="btn ghost small" id="edit" data-i18n="editDetails" data-i18n-pre="← ">← Edit details</button>
       </div>
 
-      <div class="tabs" role="tablist" aria-label="Post type">
+      <div class="tabs" role="tablist" aria-label="Post type" data-i18n-aria="postType">
         <span class="tab-indicator" id="indicator" aria-hidden="true"></span>
         <button class="tab" role="tab" id="tab-instagram" aria-controls="panel" aria-selected="true" data-tab="instagram">📸 Instagram</button>
         <button class="tab" role="tab" id="tab-whatsapp" aria-controls="panel" aria-selected="false" data-tab="whatsapp" tabindex="-1">💬 WhatsApp</button>
-        <button class="tab" role="tab" id="tab-week" aria-controls="panel" aria-selected="false" data-tab="week" tabindex="-1">📅 Week plan</button>
+        <button class="tab" role="tab" id="tab-week" aria-controls="panel" aria-selected="false" data-tab="week" tabindex="-1" data-i18n="weekPlan" data-i18n-pre="📅 ">📅 Week plan</button>
       </div>
       <div id="panel" role="tabpanel" aria-labelledby="tab-instagram"></div>
-      <p class="ai-note">Written by Gemini AI. Please check prices, dates and spelling before you share.</p>
+      <p class="ai-note" data-i18n="aiNote">Written by Gemini AI. Please check prices, dates and spelling before you share.</p>
     </section>
 
     <!-- TOOL: WhatsApp order link + QR -->
     <section id="view-order" class="view" hidden aria-labelledby="order-title">
       <form id="order-form" class="card" novalidate>
         <div class="actions-row">
-          <h2 id="order-title" class="flush">WhatsApp order link &amp; QR code</h2>
-          <button type="button" class="btn ghost small" id="order-example">🎂 Try example</button>
+          <h2 id="order-title" class="flush" data-i18n="orderTitle">WhatsApp order link &amp; QR code</h2>
+          <button type="button" class="btn ghost small" id="order-example" data-i18n="tryExample" data-i18n-pre="🎂 ">🎂 Try example</button>
         </div>
-        <p class="hint tool-intro">Customers scan the QR or tap the link, and WhatsApp opens a chat with you with their order message ready. Nothing is sent until they press send.</p>
+        <p class="hint tool-intro" data-i18n="orderIntro">Customers scan the QR or tap the link and WhatsApp opens a chat with you, message ready. Nothing is sent until they press send.</p>
         <p id="order-error" class="error" role="alert" hidden></p>
         <div class="row two">
           <div class="field">
-            <label for="order-business">Business name <span class="hint">(optional)</span></label>
-            <input type="text" id="order-business" maxlength="80" placeholder="e.g. Sweet Crumbs by Priya" autocomplete="organization">
+            <label for="order-business"><span data-i18n="businessName">Business name</span> <span class="hint" data-i18n="optional" data-i18n-pre="(" data-i18n-post=")">(optional)</span></label>
+            <input type="text" id="order-business" maxlength="80" placeholder="e.g. Sweet Crumbs by Priya" autocomplete="organization" data-i18n-ph="phBusiness">
           </div>
           <div class="field">
-            <label for="order-phone">Your WhatsApp number, with country code</label>
-            <input type="text" id="order-phone" inputmode="tel" maxlength="24" required placeholder="e.g. +91 98765 43210" autocomplete="tel">
+            <label for="order-phone" data-i18n="orderPhone">Your WhatsApp number, with country code</label>
+            <input type="text" id="order-phone" inputmode="tel" maxlength="24" required placeholder="e.g. +91 98765 43210" autocomplete="tel" data-i18n-ph="phPhone">
           </div>
         </div>
         <div class="field">
-          <label for="order-message">Message your customers start with <span class="hint">(optional)</span><span class="field-count" id="order-count"></span></label>
-          <textarea id="order-message" rows="2" maxlength="300" placeholder="e.g. Hi Sweet Crumbs! I'd like to order a cake."></textarea>
+          <label for="order-message"><span data-i18n="orderMsg">Message your customers start with</span> <span class="hint" data-i18n="optional" data-i18n-pre="(" data-i18n-post=")">(optional)</span><span class="field-count" id="order-count"></span></label>
+          <textarea id="order-message" rows="2" maxlength="300" placeholder="e.g. Hi! I'd like to order a cake." data-i18n-ph="phOrderMsg"></textarea>
         </div>
-        <button type="submit" class="btn primary big" id="order-create">📲 Create link &amp; QR</button>
+        <button type="submit" class="btn primary big" id="order-create" data-i18n="orderCreate" data-i18n-pre="📲 ">📲 Create link &amp; QR</button>
       </form>
 
       <div id="order-result" class="card order-result" hidden aria-live="polite">
-        <div class="qr-wrap"><img id="order-qr" alt="QR code that opens a WhatsApp chat with your business" width="220" height="220"></div>
+        <div class="qr-wrap"><img id="order-qr" alt="QR code that opens a WhatsApp chat with your business" data-i18n-alt="qrAlt" width="220" height="220"></div>
         <div class="order-info">
-          <h3 class="flush">Your order link</h3>
-          <p class="hint">Opens a chat with <strong id="order-phone-out"></strong> and this message: “<span id="order-message-out"></span>”</p>
-          <label for="order-link" class="sr">Order link</label>
+          <h3 class="flush" data-i18n="orderLinkTitle">Your order link</h3>
+          <p class="hint"><span data-i18n="waNumber">WhatsApp number</span>: <strong id="order-phone-out"></strong><br><span data-i18n="message">Message</span>: “<span id="order-message-out"></span>”</p>
+          <label for="order-link" class="sr" data-i18n="orderLink">Order link</label>
           <input type="text" id="order-link" readonly>
           <div class="btns">
-            <button type="button" class="btn small copy" id="order-copy">Copy link</button>
-            <a class="btn small ghost" id="order-download" download="locallift-order-qr.svg">⬇ Download QR</a>
-            <button type="button" class="btn small wa" id="order-open">Test in WhatsApp</button>
+            <button type="button" class="btn small copy" id="order-copy" data-i18n="copyLink">Copy link</button>
+            <a class="btn small ghost" id="order-download" download="locallift-order-qr.svg" data-i18n="downloadQr" data-i18n-pre="⬇ ">⬇ Download QR</a>
+            <button type="button" class="btn small wa" id="order-open" data-i18n="testWa">Test in WhatsApp</button>
           </div>
-          <p class="hint">Tip: print the QR for your counter, packaging or menu, and put the link in your Instagram bio.</p>
+          <p class="hint" data-i18n="orderTip">Tip: print the QR for your counter, packaging or menu, and put the link in your Instagram bio.</p>
         </div>
       </div>
     </section>
@@ -166,64 +171,64 @@
     <section id="view-review" class="view" hidden aria-labelledby="review-title">
       <form id="review-form" class="card" novalidate>
         <div class="actions-row">
-          <h2 id="review-title" class="flush">Reply to a Google review</h2>
-          <button type="button" class="btn ghost small" id="review-example">⭐ Try example</button>
+          <h2 id="review-title" class="flush" data-i18n="reviewTitle">Reply to a Google review</h2>
+          <button type="button" class="btn ghost small" id="review-example" data-i18n="tryExample" data-i18n-pre="⭐ ">⭐ Try example</button>
         </div>
-        <p class="hint tool-intro">Paste a review from your Google Business Profile and Gemini drafts a reply. Edit it, copy it, and post it yourself on Google.</p>
+        <p class="hint tool-intro" data-i18n="reviewIntro">Paste a review and Gemini drafts a reply. Edit it, copy it, and post it yourself on Google.</p>
         <p id="review-error" class="error" role="alert" hidden></p>
         <div class="row two">
           <div class="field">
-            <label for="review-business">Business name</label>
-            <input type="text" id="review-business" maxlength="80" required placeholder="e.g. Sweet Crumbs by Priya" autocomplete="organization">
+            <label for="review-business" data-i18n="businessName">Business name</label>
+            <input type="text" id="review-business" maxlength="80" required placeholder="e.g. Sweet Crumbs by Priya" autocomplete="organization" data-i18n-ph="phBusiness">
           </div>
           <div class="field">
-            <label for="review-reviewer">Reviewer's name <span class="hint">(optional)</span></label>
-            <input type="text" id="review-reviewer" maxlength="60" placeholder="e.g. Anjali K.">
+            <label for="review-reviewer"><span data-i18n="reviewer">Reviewer's name</span> <span class="hint" data-i18n="optional" data-i18n-pre="(" data-i18n-post=")">(optional)</span></label>
+            <input type="text" id="review-reviewer" maxlength="60" placeholder="e.g. Anjali K." data-i18n-ph="phReviewer">
           </div>
         </div>
         <div class="field">
-          <span class="label" id="rating-label">Star rating <span class="hint">(optional)</span></span>
+          <span class="label" id="rating-label"><span data-i18n="rating">Star rating</span> <span class="hint" data-i18n="optional" data-i18n-pre="(" data-i18n-post=")">(optional)</span></span>
           <div class="chips" role="group" aria-labelledby="rating-label" id="review-ratings"></div>
         </div>
         <div class="field">
-          <label for="review-text">The review<span class="field-count" id="review-count"></span></label>
-          <textarea id="review-text" rows="4" maxlength="1500" required placeholder="Paste the customer's review here"></textarea>
+          <label for="review-text"><span data-i18n="reviewText">The review</span><span class="field-count" id="review-count"></span></label>
+          <textarea id="review-text" rows="4" maxlength="1500" required placeholder="Paste the customer's review here" data-i18n-ph="phReview"></textarea>
         </div>
         <div class="field">
-          <span class="label" id="rlang-label">Reply language</span>
+          <span class="label" id="rlang-label" data-i18n="replyLang">Reply language</span>
           <div class="chips" role="group" aria-labelledby="rlang-label" id="review-langs"></div>
         </div>
         <div class="field">
-          <span class="label" id="rtone-label">Tone</span>
+          <span class="label" id="rtone-label" data-i18n="tone">Tone</span>
           <div class="chips" role="group" aria-labelledby="rtone-label" id="review-tones"></div>
         </div>
-        <button type="submit" class="btn primary big" id="review-create">✍️ Draft my reply</button>
+        <button type="submit" class="btn primary big" id="review-create" data-i18n="draft" data-i18n-pre="✍️ ">✍️ Draft my reply</button>
       </form>
 
       <div id="review-loading" class="card review-out" hidden aria-live="polite" aria-busy="true">
-        <p class="gen-hint">Reading the review and drafting a reply…</p>
+        <p class="gen-hint" data-i18n="reviewLoading">Reading the review and drafting a reply…</p>
         <div class="sk title"></div><div class="sk w90"></div><div class="sk w80"></div><div class="sk w60"></div>
       </div>
       <article id="review-result" class="card post review-out" hidden>
-        <h3>Your reply draft <span id="review-sentiment" class="badge"></span></h3>
-        <textarea id="review-reply" aria-label="Reply draft" maxlength="1500"></textarea>
+        <h3><span data-i18n="replyDraft">Your reply draft</span> <span id="review-sentiment" class="badge"></span></h3>
+        <textarea id="review-reply" aria-label="Reply draft" data-i18n-aria="replyDraft" maxlength="1500"></textarea>
         <div class="bar">
           <span class="count" id="review-reply-count"></span>
           <div class="btns">
-            <button type="button" class="btn small ghost" id="review-again">🔄 Another version</button>
-            <button type="button" class="btn small copy" id="review-copy">Copy</button>
+            <button type="button" class="btn small ghost" id="review-again" data-i18n="another" data-i18n-pre="🔄 ">🔄 Another version</button>
+            <button type="button" class="btn small copy" id="review-copy" data-i18n="copy">Copy</button>
           </div>
         </div>
-        <p class="ai-note">Drafted by Gemini AI. LocalLift isn't connected to your Google account and never posts for you: paste this reply under the review in Google Business Profile.</p>
+        <p class="ai-note" data-i18n="reviewNote">Drafted by Gemini AI. LocalLift isn't connected to your Google account and never posts for you: paste this reply under the review in Google Business Profile.</p>
       </article>
     </section>
   </main>
 
   <div class="sticky" id="sticky">
-    <button type="button" class="btn ghost" id="sticky-edit">Edit</button>
-    <button type="button" class="btn primary" id="regen">🔄 Regenerate</button>
+    <button type="button" class="btn ghost" id="sticky-edit" data-i18n="edit">Edit</button>
+    <button type="button" class="btn primary" id="regen" data-i18n="regen" data-i18n-pre="🔄 ">🔄 Regenerate</button>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <footer>LocalLift · Built with Gemini on Google Cloud for GDG Hackathon 2026</footer>
+  <footer>LocalLift · <span data-i18n="footer">Built with Gemini on Google Cloud for GDG Hackathon 2026</span></footer>
 </body>
 </html>

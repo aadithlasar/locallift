@@ -8,7 +8,9 @@
     price: '₹650 per kg',
     offer: '10% off on weekend orders placed by Friday',
   };
-  const state = { languages: [], lang: 'Marathi', tone: 'Friendly', festival: null, festivalOn: true, tab: 'instagram', result: null, busy: false };
+  const I = window.LocalLiftI18n;
+  const T = (key, vars) => I.t(state.ui, key, vars);
+  const state = { ui: 'English', languages: [], lang: 'Marathi', tone: 'Friendly', festival: null, festivalOn: true, tab: 'instagram', result: null, busy: false };
 
   // ---------- Setup ----------
   function makeChips(container, values, current, label, onPick) {
@@ -37,13 +39,21 @@
     }
     state.opts = opts;
     state.languages = opts.languages;
-    makeChips($('langs'), opts.languages.map((l) => l.name), state.lang, (n) => `${n} · ${nativeOf(n)}`, (v) => (state.lang = v));
-    makeChips($('tones'), opts.tones, state.tone, (v) => v, (v) => (state.tone = v));
+    renderPostChips();
+    $('ui-lang').append(...opts.languages.map((l) => new Option(`${l.native} (${l.name})`, l.name)));
     if (opts.festival) {
       state.festival = opts.festival;
       $('festival-field').hidden = false;
       renderFestival();
     }
+  }
+  function renderPostChips() {
+    const opts = state.opts;
+    makeChips($('langs'), opts.languages.map((l) => l.name), state.lang, (n) => `${n} · ${nativeOf(n)}`, (v) => {
+      state.lang = v;
+      setUi(v);
+    });
+    makeChips($('tones'), opts.tones, state.tone, (v) => T(v), (v) => (state.tone = v));
   }
   const nativeOf = (name) => state.languages.find((l) => l.name === name)?.native || name;
 
@@ -51,7 +61,7 @@
     const f = state.festival;
     const b = $('festival');
     b.setAttribute('aria-pressed', String(state.festivalOn));
-    b.textContent = state.festivalOn ? `${f.name} ${f.emoji}` : `${f.name} (off)`;
+    b.textContent = state.festivalOn ? `${T(f.name)} ${f.emoji}` : `${T(f.name)} · ${T('off')}`;
   }
   $('festival').addEventListener('click', () => {
     state.festivalOn = !state.festivalOn;
@@ -60,13 +70,20 @@
 
   const counter = document.querySelector('.field-count[data-for="description"]');
   const updateCounter = () => (counter.textContent = `${$('description').value.length}/600`);
+  function setMsg(node, key, vars) {
+    node.dataset.i18n = key;
+    if (vars) node.dataset.i18nVars = JSON.stringify(vars);
+    else delete node.dataset.i18nVars;
+    node.textContent = T(key, vars);
+  }
+  const errKey = (err) => (err.name === 'AbortError' ? 'errSlow' : navigator.onLine === false ? 'errOffline' : I.errorKey(err.message));
   $('description').addEventListener('input', updateCounter);
 
   $('example').addEventListener('click', () => {
     for (const f of FIELDS) $(f).value = EXAMPLE[f];
     updateCounter();
     $('form-error').hidden = true;
-    toast('Example filled in');
+    toast(T('exampleFilled'));
   });
 
   // ---------- Flow ----------
@@ -95,9 +112,8 @@
   $('form').addEventListener('submit', (e) => {
     e.preventDefault();
     const d = formData();
-    const missing = [!d.businessName && 'business name', !d.product && 'product or service'].filter(Boolean);
-    if (missing.length) {
-      $('form-error').textContent = `Please add your ${missing.join(' and ')}, or tap “Try example”.`;
+    if (!d.businessName || !d.product) {
+      setMsg($('form-error'), 'needPost');
       $('form-error').hidden = false;
       $(!d.businessName ? 'businessName' : 'product').focus();
       return;
@@ -112,10 +128,11 @@
     state.busy = true;
     lastRequest = d;
     show('gen');
-    const hints = ['Reading your offer…', 'Writing in English…', `Writing in ${d.language}…`, 'Picking hashtags…', 'Finding the best time to post…', 'Planning your week…'];
+    const hints = ['hintRead', 'hintEn', 'hintLang', 'hintTags', 'hintTime', 'hintWeek'];
     let i = 0;
-    $('gen-hint').textContent = hints[0];
-    const hintTimer = setInterval(() => ($('gen-hint').textContent = hints[(i = (i + 1) % hints.length)]), 1800);
+    const showHint = () => setMsg($('gen-hint'), hints[i], hints[i] === 'hintLang' ? { lang: d.language } : undefined);
+    showHint();
+    const hintTimer = setInterval(() => ((i = (i + 1) % hints.length), showHint()), 1800);
     const start = performance.now();
     let raf;
     const tick = () => {
@@ -135,7 +152,7 @@
         signal: controller.signal,
       });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || 'Could not create posts right now. Please try again.');
+      if (!res.ok) throw new Error(body.error || 'Could not create posts right now.');
       cancelAnimationFrame(raf);
       setProgress(100);
       await new Promise((r) => setTimeout(r, 250));
@@ -145,7 +162,7 @@
       selectTab('instagram', false);
       $('results-title').focus({ preventScroll: true });
     } catch (err) {
-      $('error-text').textContent = err.name === 'AbortError' ? 'This is taking too long. Please try again.' : navigator.onLine === false ? 'You seem to be offline. Check your connection and try again.' : err.message;
+      setMsg($('error-text'), errKey(err));
       show('error');
     } finally {
       cancelAnimationFrame(raf);
@@ -208,12 +225,12 @@
   function postCard(channel, which, delay) {
     const r = state.result;
     const isEn = which === 'english';
-    const title = `${channel === 'instagram' ? 'Instagram' : 'WhatsApp'} · ${isEn ? 'English' : `${r.languageNative} (${r.language})`}`;
+    const title = `${channel === 'instagram' ? 'Instagram' : 'WhatsApp'} · ${isEn ? T('english') : `${r.languageNative} (${r.language})`}`;
     const ta = el('textarea', { 'aria-label': title, maxlength: '2200' });
     ta.value = r[channel][which];
     const count = el('span', { class: 'count' });
     const update = () => {
-      count.textContent = `${ta.value.length} characters`;
+      count.textContent = T('chars', { n: ta.value.length });
       r[channel][which] = ta.value;
     };
     ta.addEventListener('input', update);
@@ -223,22 +240,16 @@
       type: 'button',
       class: 'btn small copy',
       onclick: async () => {
-        const ok = await copyText(ta.value, ta);
-        copyBtn.textContent = ok ? '✓ Copied' : 'Select & copy';
-        copyBtn.classList.toggle('copied', ok);
-        toast(ok ? 'Copied to clipboard' : 'Copy blocked: text selected, press Ctrl/Cmd+C');
-        setTimeout(() => {
-          copyBtn.textContent = 'Copy';
-          copyBtn.classList.remove('copied');
-        }, 1600);
+        flashCopy(copyBtn, await copyText(ta.value, ta));
       },
-    }, 'Copy');
+      'data-i18n': 'copy',
+    }, T('copy'));
     const btns = el('div', { class: 'btns' }, copyBtn);
     if (navigator.share) {
-      btns.append(el('button', { type: 'button', class: 'btn small ghost', onclick: () => navigator.share({ text: ta.value }).catch(() => {}) }, 'Share'));
+      btns.append(el('button', { type: 'button', class: 'btn small ghost', onclick: () => navigator.share({ text: ta.value }).catch(() => {}) }, T('share')));
     }
     if (channel === 'whatsapp') {
-      btns.append(el('button', { type: 'button', class: 'btn small wa', onclick: () => window.open('https://wa.me/?text=' + encodeURIComponent(ta.value), '_blank', 'noopener') }, 'Share on WhatsApp'));
+      btns.append(el('button', { type: 'button', class: 'btn small wa', onclick: () => window.open('https://wa.me/?text=' + encodeURIComponent(ta.value), '_blank', 'noopener') }, T('shareWa')));
     }
     const card = el('article', { class: 'card post' }, el('h3', {}, title), ta, el('div', { class: 'bar' }, count, btns));
     card.style.animationDelay = `${delay}ms`;
@@ -254,9 +265,9 @@
     panel.classList.add('panel');
 
     if (state.tab === 'week') {
-      if (!r.weekPlan.length) return panel.append(el('p', { class: 'hint' }, 'No week plan this time. Tap Regenerate to try again.'));
+      if (!r.weekPlan.length) return panel.append(el('p', { class: 'hint' }, T('noWeek')));
       panel.append(
-        el('div', { class: 'meta' }, el('span', { class: 'badge' }, '👉 Swipe to see all 7 days')),
+        el('div', { class: 'meta' }, el('span', { class: 'badge' }, '👉 ' + T('swipe'))),
         el('div', { class: 'week' }, ...r.weekPlan.map((d, i) => {
           const c = el('article', { class: 'card day' }, el('div', { class: 'dname' }, d.day), el('h4', {}, d.title), el('p', {}, d.idea), el('span', { class: 'badge' }, d.channel === 'WhatsApp' ? '💬 WhatsApp' : '📸 Instagram'));
           c.style.animationDelay = `${i * 60}ms`;
@@ -269,8 +280,8 @@
     const best = r.bestTime[state.tab];
     panel.append(
       el('div', { class: 'meta' },
-        best ? el('span', { class: 'badge time' }, `⏰ Best time to ${state.tab === 'instagram' ? 'post' : 'send'}: ${best}`) : null,
-        r.festival && state.festival ? el('span', { class: 'badge' }, `${state.festival.emoji} ${r.festival} touch on`) : null)
+        best ? el('span', { class: 'badge time' }, '⏰ ' + T(state.tab === 'instagram' ? 'bestPost' : 'bestSend', { t: best })) : null,
+        r.festival && state.festival ? el('span', { class: 'badge' }, `${state.festival.emoji} ${T('festOn', { f: r.festival })}`) : null)
     );
     const pair = el('div', { class: 'pair' }, postCard(state.tab, 'english', 0), postCard(state.tab, 'regional', 120));
     panel.append(pair);
@@ -288,9 +299,9 @@
         el('button', { type: 'button', class: 'chip small', 'aria-pressed': String(areas()[0].value.includes(tag)), onclick: () => { addTags([tag]); sync(); } }, tag)
       );
       const sync = () => chips.forEach((c) => c.setAttribute('aria-pressed', String(areas()[0].value.includes(c.textContent))));
-      const addAll = el('button', { type: 'button', class: 'btn small primary', onclick: () => { addTags(r.hashtags); sync(); toast('Hashtags added to both captions'); } }, `＃ Add all ${r.hashtags.length} hashtags`);
+      const addAll = el('button', { type: 'button', class: 'btn small primary', onclick: () => { addTags(r.hashtags); sync(); toast(T('tagsAdded')); } }, '＃ ' + T('addAll', { n: r.hashtags.length }));
       panel.append(
-        el('div', { class: 'tags-head' }, el('p', { class: 'tags-title' }, 'Hashtags: tap one, or add them all to both captions'), addAll),
+        el('div', { class: 'tags-head' }, el('p', { class: 'tags-title' }, T('tagsTitle')), addAll),
         el('div', { class: 'chips' }, ...chips)
       );
     }
@@ -342,24 +353,20 @@
     try {
       const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), signal: controller.signal });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || 'Something went wrong. Please try again.');
+      if (!res.ok) throw new Error(body.error || 'Something went wrong');
       return body;
     } catch (err) {
-      if (err.name === 'AbortError') throw new Error('This is taking too long. Please try again.');
-      if (navigator.onLine === false) throw new Error('You seem to be offline. Check your connection and try again.');
       throw err;
     } finally {
       clearTimeout(timer);
     }
   }
-  const friendly = (msg) =>
-    msg.replace(/\bphone\b/g, 'WhatsApp number').replace(/\bbusinessName\b/g, 'business name').replace(/\breview is required\b/, 'please paste the review').replace(/^\w/, (c) => c.toUpperCase());
-  function flashCopy(btn, ok, label) {
-    btn.textContent = ok ? '✓ Copied' : 'Select & copy';
+  function flashCopy(btn, ok) {
+    btn.textContent = ok ? '✓ ' + T('copied') : T('selectCopy');
     btn.classList.toggle('copied', ok);
-    toast(ok ? 'Copied to clipboard' : 'Copy blocked: text selected, press Ctrl/Cmd+C');
+    toast(T(ok ? 'toastCopied' : 'toastBlocked'));
     setTimeout(() => {
-      btn.textContent = label;
+      I.apply(state.ui, [btn]);
       btn.classList.remove('copied');
     }, 1600);
   }
@@ -377,14 +384,14 @@
     $('order-message').value = "Hi Sweet Crumbs! I'd like to order a cake for this weekend.";
     $('order-message').dispatchEvent(new Event('input'));
     $('order-error').hidden = true;
-    toast('Example filled in (sample number)');
+    toast(T('exampleSample'));
   });
   let orderUrl = '';
   $('order-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = $('order-create');
     if (!$('order-phone').value.trim()) {
-      $('order-error').textContent = 'Please add your WhatsApp number with the country code, e.g. +91 98765 43210.';
+      setMsg($('order-error'), 'errPhoneCc');
       $('order-error').hidden = false;
       return $('order-phone').focus();
     }
@@ -402,14 +409,14 @@
       $('order-result').hidden = false;
       $('order-result').scrollIntoView({ block: 'nearest' });
     } catch (err) {
-      $('order-error').textContent = friendly(err.message);
+      setMsg($('order-error'), errKey(err));
       $('order-error').hidden = false;
       $('order-result').hidden = true;
     } finally {
       btn.disabled = false;
     }
   });
-  $('order-copy').addEventListener('click', async () => flashCopy($('order-copy'), await copyText($('order-link').value, $('order-link')), 'Copy link'));
+  $('order-copy').addEventListener('click', async () => flashCopy($('order-copy'), await copyText($('order-link').value, $('order-link'))));
   $('order-open').addEventListener('click', () => orderUrl && window.open(orderUrl, '_blank', 'noopener'));
 
   // ---------- Tool: Google review reply drafts ----------
@@ -422,12 +429,12 @@
   };
   counterFor('review-text', 'review-count', 1500);
   function renderRatings() {
-    makeChips($('review-ratings'), ['', '1', '2', '3', '4', '5'], review.rating, (v) => (v ? '★'.repeat(+v) : 'Not given'), (v) => (review.rating = v));
+    makeChips($('review-ratings'), ['', '1', '2', '3', '4', '5'], review.rating, (v) => (v ? '★'.repeat(+v) : T('notGiven')), (v) => (review.rating = v));
   }
   function initReviewOptions(opts) {
     const r = opts?.review || { languages: ['Same as review', 'English', 'Marathi'], tones: ['Warm', 'Professional'] };
-    makeChips($('review-langs'), r.languages, review.language, (n) => (state.languages.some((l) => l.name === n) ? `${n} · ${nativeOf(n)}` : n), (v) => (review.language = v));
-    makeChips($('review-tones'), r.tones, review.tone, (v) => v, (v) => (review.tone = v));
+    makeChips($('review-langs'), r.languages, review.language, (n) => (state.languages.some((l) => l.name === n) ? `${n} · ${nativeOf(n)}` : T(n === 'English' ? 'english' : 'sameAsReview')), (v) => (review.language = v));
+    makeChips($('review-tones'), r.tones, review.tone, (v) => T(v), (v) => (review.tone = v));
     renderRatings();
   }
   $('review-example').addEventListener('click', () => {
@@ -438,9 +445,9 @@
     review.rating = REVIEW_EXAMPLE.rating;
     renderRatings();
     $('review-error').hidden = true;
-    toast('Example review filled in');
+    toast(T('exampleFilled'));
   });
-  const updateReplyCount = () => ($('review-reply-count').textContent = `${$('review-reply').value.length} characters`);
+  const updateReplyCount = () => ($('review-reply-count').textContent = T('chars', { n: $('review-reply').value.length }));
   $('review-reply').addEventListener('input', updateReplyCount);
 
   async function draftReply() {
@@ -453,9 +460,8 @@
       language: review.language,
       tone: review.tone,
     };
-    const missing = [!data.businessName.trim() && 'business name', data.review.trim().length < 3 && 'the review'].filter(Boolean);
-    if (missing.length) {
-      $('review-error').textContent = `Please add ${missing.join(' and ')}, or tap “Try example”.`;
+    if (!data.businessName.trim() || data.review.trim().length < 3) {
+      setMsg($('review-error'), 'needReview');
       $('review-error').hidden = false;
       return $(!data.businessName.trim() ? 'review-business' : 'review-text').focus();
     }
@@ -470,13 +476,15 @@
       $('review-reply').value = r.reply;
       updateReplyCount();
       const s = $('review-sentiment');
-      s.textContent = r.sentiment ? `${{ positive: '😊', mixed: '😐', negative: '😟' }[r.sentiment]} ${r.sentiment} review` : '';
+      if (r.sentiment) setMsg(s, r.sentiment);
+      s.dataset.i18nPre = r.sentiment ? { positive: '😊 ', mixed: '😐 ', negative: '😟 ' }[r.sentiment] : '';
+      I.apply(state.ui, [s]);
       s.className = `badge ${r.sentiment}`;
       s.hidden = !r.sentiment;
       $('review-result').hidden = false;
       $('review-result').scrollIntoView({ block: 'nearest' });
     } catch (err) {
-      $('review-error').textContent = friendly(err.message);
+      setMsg($('review-error'), errKey(err));
       $('review-error').hidden = false;
       $('review-error').scrollIntoView({ block: 'nearest' });
     } finally {
@@ -490,7 +498,29 @@
     draftReply();
   });
   $('review-again').addEventListener('click', draftReply);
-  $('review-copy').addEventListener('click', async () => flashCopy($('review-copy'), await copyText($('review-reply').value, $('review-reply')), 'Copy'));
+  $('review-copy').addEventListener('click', async () => flashCopy($('review-copy'), await copyText($('review-reply').value, $('review-reply'))));
+
+  // ---------- Page language: only interface text changes; inputs and results stay ----------
+  function setUi(lang) {
+    state.ui = lang;
+    if (lang !== 'English' && lang !== state.lang && state.languages.some((l) => l.name === lang)) state.lang = lang;
+    $('ui-lang').value = lang;
+    document.documentElement.lang = I.code(lang);
+    document.title = T('title');
+    I.apply(lang, document.querySelectorAll('[data-i18n],[data-i18n-ph],[data-i18n-aria],[data-i18n-alt]'));
+    if (state.opts) {
+      renderPostChips();
+      initReviewOptions(state.opts);
+    }
+    if (state.festival) renderFestival();
+    updateCounter();
+    updateReplyCount();
+    if (state.result && !views.results.hidden) {
+      renderPanel();
+      moveIndicator();
+    }
+  }
+  $('ui-lang').addEventListener('change', (e) => setUi(e.target.value));
 
   updateCounter();
   loadOptions().then(() => initReviewOptions(state.opts));

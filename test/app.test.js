@@ -264,3 +264,56 @@ test('review reply: hides Gemini errors and empty replies behind a generic 502',
     assert.deepEqual(await res.json(), { error: 'Could not draft a reply right now. Please try again in a moment.' });
   }
 });
+
+// ---------- Page language (static UI translations) ----------
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+function loadI18n() {
+  const ctx = {};
+  vm.runInNewContext(readFileSync(new URL('../public/i18n.js', import.meta.url), 'utf8'), ctx);
+  return ctx.LocalLiftI18n;
+}
+
+test('i18n: every key has all 8 languages in the right script', () => {
+  const I = loadI18n();
+  const scripts = [null, /[\u0900-\u097F]/, /[\u0900-\u097F]/, /[\u0A80-\u0AFF]/, /[\u0C80-\u0CFF]/, /[\u0B80-\u0BFF]/, /[\u0C00-\u0C7F]/, /[\u0980-\u09FF]/];
+  for (const [key, row] of Object.entries(I.STRINGS)) {
+    assert.equal(row.length, 8, key);
+    row.forEach((v, i) => {
+      assert.ok(v && v.trim(), `${key}[${i}] empty`);
+      if (scripts[i] && !['Premium'].includes(key)) assert.match(v, scripts[i], `${key}[${i}]`);
+    });
+  }
+});
+
+test('i18n: regional UI shows native text with English in brackets', () => {
+  const I = loadI18n();
+  assert.equal(I.t('Hindi', 'businessName'), 'व्यवसाय का नाम (Business name)');
+  assert.equal(I.t('English', 'businessName'), 'Business name');
+  assert.match(I.t('Marathi', 'chars', { n: 12 }), /12.*\(12 characters\)$/);
+  assert.equal(I.code('Tamil'), 'ta');
+  assert.equal(I.errorKey('Too many requests. Please wait a minute.'), 'errRate');
+});
+
+test('i18n: every key used in index.html exists', () => {
+  const I = loadI18n();
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const keys = [...html.matchAll(/data-i18n(?:-ph|-aria|-alt)?="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(keys.length > 60);
+  for (const k of keys) assert.ok(I.STRINGS[k], `missing ${k}`);
+  assert.match(html, /<script src="\/i18n.js" defer><\/script>\s*<script src="\/app.js"/);
+});
+
+test('i18n: apply translates labels but never touches user input', () => {
+  const I = loadI18n();
+  const attrs = {};
+  const input = { dataset: { i18nPh: 'phBusiness', i18nAria: 'businessName' }, value: 'My shop', setAttribute: (k, v) => (attrs[k] = v) };
+  const label = { dataset: { i18n: 'businessName', i18nPre: '✍️ ' }, textContent: 'Business name', setAttribute() {} };
+  I.apply('Hindi', [input, label]);
+  assert.equal(input.value, 'My shop');
+  assert.match(attrs.placeholder, /\(.+\)$/);
+  assert.equal(label.textContent, '✍️ व्यवसाय का नाम (Business name)');
+  I.apply('English', [label]);
+  assert.equal(label.textContent, '✍️ Business name');
+});

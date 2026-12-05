@@ -9,6 +9,7 @@ Built with Node.js 24 + Express, Gemini on Vertex AI (Application Default Creden
 
 ## Features
 
+- **Page language:** pick Marathi, Hindi, Gujarati, Kannada, Tamil, Telugu or Bengali and the whole interface switches to that script with the English in brackets, e.g. “व्यवसाय का नाम (Business name)”. Translations are static (`public/i18n.js`), and switching keeps your inputs, edits and generated posts.
 - A simple form: business name, product/service, description, price, offer, language, tone (Friendly, Festive, Premium, Fun). **Try example** fills in a home baker's weekend cake offer.
 - A festival chip suggests the nearest fixed-date festival (for example Christmas 🎄 in December). Turn it off to leave festivals out.
 - One structured-JSON Gemini call returns everything. The results have three tabs:
